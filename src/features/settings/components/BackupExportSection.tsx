@@ -27,7 +27,6 @@ type SubjectInsert = Database['public']['Tables']['subjects']['Insert']
 type TaskInsert = Database['public']['Tables']['tasks']['Insert']
 type StudyBlockInsert = Database['public']['Tables']['study_blocks']['Insert']
 type StudySessionInsert = Database['public']['Tables']['study_sessions']['Insert']
-type NoteInsert = Database['public']['Tables']['notes']['Insert']
 type GoalInsert = Database['public']['Tables']['goals']['Insert']
 type RecurringEventInsert = Database['public']['Tables']['recurring_events']['Insert']
 
@@ -40,7 +39,6 @@ interface BackupPayload {
     subjects: number
     tasks: number
     study_sessions: number
-    notes: number
     study_blocks: number
     goals: number
     recurring_events: number
@@ -49,7 +47,6 @@ interface BackupPayload {
     subjects: Record<string, unknown>[]
     tasks: Record<string, unknown>[]
     study_sessions: Record<string, unknown>[]
-    notes: Record<string, unknown>[]
     study_blocks: Record<string, unknown>[]
     goals: Record<string, unknown>[]
     recurring_events: Record<string, unknown>[]
@@ -85,7 +82,6 @@ export const BackupExportSection: React.FC = () => {
         { data: subjects = [], error: subErr },
         { data: tasks = [], error: taskErr },
         { data: studySessions = [], error: sessErr },
-        { data: notes = [], error: noteErr },
         { data: studyBlocks = [], error: blockErr },
         { data: goals = [], error: goalErr },
         { data: recurringEvents = [], error: recErr },
@@ -93,14 +89,13 @@ export const BackupExportSection: React.FC = () => {
         supabase.from('subjects').select('*').order('created_at', { ascending: true }),
         supabase.from('tasks').select('*').order('created_at', { ascending: true }),
         supabase.from('study_sessions').select('*').order('started_at', { ascending: true }),
-        supabase.from('notes').select('*').order('created_at', { ascending: true }),
         supabase.from('study_blocks').select('*').order('start_time', { ascending: true }),
         supabase.from('goals').select('*').order('week_start_date', { ascending: true }),
         supabase.from('recurring_events').select('*').order('day_of_week', { ascending: true }),
       ])
 
-      if (subErr || taskErr || sessErr || noteErr || blockErr || goalErr || recErr) {
-        const anyErr = subErr || taskErr || sessErr || noteErr || blockErr || goalErr || recErr
+      if (subErr || taskErr || sessErr || blockErr || goalErr || recErr) {
+        const anyErr = subErr || taskErr || sessErr || blockErr || goalErr || recErr
         throw new Error(anyErr?.message || 'Failed to query one or more tables from database')
       }
 
@@ -113,7 +108,6 @@ export const BackupExportSection: React.FC = () => {
           subjects: (subjects || []).length,
           tasks: (tasks || []).length,
           study_sessions: (studySessions || []).length,
-          notes: (notes || []).length,
           study_blocks: (studyBlocks || []).length,
           goals: (goals || []).length,
           recurring_events: (recurringEvents || []).length,
@@ -122,7 +116,6 @@ export const BackupExportSection: React.FC = () => {
           subjects: (subjects || []) as unknown as Record<string, unknown>[],
           tasks: (tasks || []) as unknown as Record<string, unknown>[],
           study_sessions: (studySessions || []) as unknown as Record<string, unknown>[],
-          notes: (notes || []) as unknown as Record<string, unknown>[],
           study_blocks: (studyBlocks || []) as unknown as Record<string, unknown>[],
           goals: (goals || []) as unknown as Record<string, unknown>[],
           recurring_events: (recurringEvents || []) as unknown as Record<string, unknown>[],
@@ -177,7 +170,6 @@ export const BackupExportSection: React.FC = () => {
       const subjects = Array.isArray(rawData.subjects) ? rawData.subjects : []
       const tasks = Array.isArray(rawData.tasks) ? rawData.tasks : []
       const studySessions = Array.isArray(rawData.study_sessions) ? rawData.study_sessions : []
-      const notes = Array.isArray(rawData.notes) ? rawData.notes : []
       const studyBlocks = Array.isArray(rawData.study_blocks) ? rawData.study_blocks : []
       const goals = Array.isArray(rawData.goals) ? rawData.goals : []
       const recurringEvents = Array.isArray(rawData.recurring_events) ? rawData.recurring_events : []
@@ -186,7 +178,6 @@ export const BackupExportSection: React.FC = () => {
         subjects.length === 0 &&
         tasks.length === 0 &&
         studySessions.length === 0 &&
-        notes.length === 0 &&
         studyBlocks.length === 0
       ) {
         throw new Error('No compatible study records found in this backup file.')
@@ -201,7 +192,6 @@ export const BackupExportSection: React.FC = () => {
           subjects: subjects.length,
           tasks: tasks.length,
           study_sessions: studySessions.length,
-          notes: notes.length,
           study_blocks: studyBlocks.length,
           goals: goals.length,
           recurring_events: recurringEvents.length,
@@ -210,7 +200,6 @@ export const BackupExportSection: React.FC = () => {
           subjects,
           tasks,
           study_sessions: studySessions,
-          notes,
           study_blocks: studyBlocks,
           goals,
           recurring_events: recurringEvents,
@@ -237,7 +226,7 @@ export const BackupExportSection: React.FC = () => {
 
     try {
       const currentUserId = user.id
-      const { subjects, tasks, study_blocks, study_sessions, notes, goals, recurring_events } =
+      const { subjects, tasks, study_blocks, study_sessions, goals, recurring_events } =
         pendingBackup.data
 
       // Option A: If replace mode, clear existing user data in topological delete order
@@ -245,7 +234,6 @@ export const BackupExportSection: React.FC = () => {
         setImportStatusMessage('Cleaning previous records...')
         await supabase.from('study_sessions').delete().eq('user_id', currentUserId)
         await supabase.from('study_blocks').delete().eq('user_id', currentUserId)
-        await supabase.from('notes').delete().eq('user_id', currentUserId)
         await supabase.from('goals').delete().eq('user_id', currentUserId)
         await supabase.from('recurring_events').delete().eq('user_id', currentUserId)
         await supabase.from('tasks').delete().eq('user_id', currentUserId)
@@ -376,26 +364,7 @@ export const BackupExportSection: React.FC = () => {
         if (sessErr) throw new Error(`Study sessions import failed: ${sessErr.message}`)
       }
 
-      // Step 5: Notes
-      setImportStatusMessage('Importing study notes...')
-      const sanitizedNotes: NoteInsert[] = notes.map((n) => {
-        const subId = typeof n.subject_id === 'string' ? n.subject_id : null
-        const taskId = typeof n.task_id === 'string' ? n.task_id : null
-        return {
-          id: typeof n.id === 'string' ? n.id : undefined,
-          content: typeof n.content === 'string' ? n.content : '',
-          subject_id: subId && validSubjectIds.has(subId) ? subId : null,
-          task_id: taskId && validTaskIds.has(taskId) ? taskId : null,
-          user_id: currentUserId,
-        }
-      })
-
-      if (sanitizedNotes.length > 0) {
-        const { error: noteErr } = await supabase.from('notes').upsert(sanitizedNotes)
-        if (noteErr) throw new Error(`Notes import failed: ${noteErr.message}`)
-      }
-
-      // Step 6: Goals
+      // Step 5: Goals
       setImportStatusMessage('Importing study goals...')
       const sanitizedGoals: GoalInsert[] = goals
         .filter((g) => typeof g.target_minutes_per_week === 'number' && typeof g.week_start_date === 'string')
@@ -415,7 +384,7 @@ export const BackupExportSection: React.FC = () => {
         if (goalErr) console.warn('[Backup] Goals upsert warning:', goalErr)
       }
 
-      // Step 7: Recurring Events
+      // Step 6: Recurring Events
       setImportStatusMessage('Importing class timetable...')
       const sanitizedEvents: RecurringEventInsert[] = recurring_events
         .filter((e) => {
@@ -474,8 +443,8 @@ export const BackupExportSection: React.FC = () => {
       </div>
 
       <p className="text-xs text-slate-400 leading-relaxed">
-        Export your complete study workspace (courses, assignments, logged focus sessions, notes,
-        and goals) as an offline JSON snapshot, or restore previous backups on any device.
+        Export your complete study workspace (courses, assignments, logged focus sessions, and goals)
+        as an offline JSON snapshot, or restore previous backups on any device.
       </p>
 
       {/* Action Buttons */}
@@ -488,7 +457,7 @@ export const BackupExportSection: React.FC = () => {
               <span className="text-sm font-semibold text-white">Export Workspace</span>
             </div>
             <p className="text-xs text-slate-400">
-              Download all subjects, tasks, focus sessions, and study notes in a single JSON file.
+              Download all subjects, tasks, focus sessions, and schedule blocks in a single JSON file.
             </p>
           </div>
 
@@ -598,10 +567,10 @@ export const BackupExportSection: React.FC = () => {
               <span className="text-[10px] uppercase text-slate-400">Sessions</span>
             </div>
             <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-2">
-              <span className="text-lg font-bold text-sky-400 block">
-                {pendingBackup.counts.notes}
+              <span className="text-lg font-bold text-cyan-400 block">
+                {pendingBackup.counts.study_blocks}
               </span>
-              <span className="text-[10px] uppercase text-slate-400">Notes</span>
+              <span className="text-[10px] uppercase text-slate-400">Blocks</span>
             </div>
           </div>
 

@@ -10,7 +10,6 @@ const routeTitles: Record<string, string> = {
   '/timer': 'Focus Timer',
   '/calendar': 'Study Calendar',
   '/subjects': 'Subjects & Courses',
-  '/notes': 'Study Notes',
   '/goals': 'Milestones & Goals',
   '/metrics': 'Study Analytics',
   '/settings': 'Settings',

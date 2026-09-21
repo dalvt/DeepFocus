@@ -11,7 +11,6 @@ import {
   Settings,
   Sparkles,
   Flame,
-  FileText,
 } from 'lucide-react'
 
 import { useAuth } from '@/features/auth'
@@ -29,7 +28,6 @@ const primaryNavItems: NavItem[] = [
   { name: 'Timer', to: '/timer', icon: Timer },
   { name: 'Calendar', to: '/calendar', icon: CalendarDays },
   { name: 'Subjects', to: '/subjects', icon: BookOpen },
-  { name: 'Notes', to: '/notes', icon: FileText },
   { name: 'Goals', to: '/goals', icon: Target },
   { name: 'Metrics', to: '/metrics', icon: BarChart3 },
 ]

@@ -7,7 +7,6 @@ import {
   Timer,
   Calendar,
   BookOpen,
-  FileText,
   Target,
   BarChart3,
   Settings,
@@ -115,18 +114,6 @@ const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({ onClose }) =>
       },
     },
     {
-      id: 'action-new-note',
-      title: 'New Study Note',
-      subtitle: 'Capture knowledge and lecture points',
-      icon: <FileText className="h-4 w-4 text-sky-400" />,
-      category: 'Actions',
-      keywords: ['note', 'write', 'memo', 'markdown', 'document'],
-      onSelect: () => {
-        navigate('/notes')
-        onClose()
-      },
-    },
-    {
       id: 'action-set-goals',
       title: 'Set Weekly Study Goals',
       subtitle: 'Adjust target study hours per subject',
@@ -197,18 +184,6 @@ const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({ onClose }) =>
       keywords: ['subjects', 'courses', 'classes', 'professors'],
       onSelect: () => {
         navigate('/subjects')
-        onClose()
-      },
-    },
-    {
-      id: 'nav-notes',
-      title: 'Go to Study Notes',
-      subtitle: 'Markdown notes linked to subjects & tasks',
-      icon: <FileText className="h-4 w-4 text-sky-400" />,
-      category: 'Navigation',
-      keywords: ['notes', 'docs', 'markdown'],
-      onSelect: () => {
-        navigate('/notes')
         onClose()
       },
     },

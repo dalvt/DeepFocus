@@ -105,24 +105,6 @@ CREATE TABLE IF NOT EXISTS public.goals (
   CONSTRAINT unique_user_subject_week_goal UNIQUE (user_id, subject_id, week_start_date)
 );
 
--- Notes: Study notes attached to subjects, tasks, or standalone
-CREATE TABLE IF NOT EXISTS public.notes (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  user_id UUID NOT NULL DEFAULT auth.uid() REFERENCES auth.users(id) ON DELETE CASCADE,
-  subject_id UUID REFERENCES public.subjects(id) ON DELETE SET NULL,
-  task_id UUID REFERENCES public.tasks(id) ON DELETE SET NULL,
-  content TEXT NOT NULL DEFAULT '',
-  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
-  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
-);
-
--- Note update trigger
-DROP TRIGGER IF EXISTS set_notes_updated_at ON public.notes;
-CREATE TRIGGER set_notes_updated_at
-  BEFORE UPDATE ON public.notes
-  FOR EACH ROW
-  EXECUTE FUNCTION public.handle_updated_at();
-
 -- Recurring Events: Weekly scheduled classes, lectures, or regular study blocks
 CREATE TABLE IF NOT EXISTS public.recurring_events (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -155,12 +137,6 @@ ALTER TABLE public.study_sessions
 ALTER TABLE public.study_blocks
   ADD COLUMN IF NOT EXISTS task_id UUID REFERENCES public.tasks(id) ON DELETE SET NULL;
 
--- Ensure notes has optional task_id and subject_id
-ALTER TABLE public.notes
-  ADD COLUMN IF NOT EXISTS task_id UUID REFERENCES public.tasks(id) ON DELETE SET NULL;
-ALTER TABLE public.notes
-  ADD COLUMN IF NOT EXISTS subject_id UUID REFERENCES public.subjects(id) ON DELETE SET NULL;
-
 -- ==============================================================================
 -- 4. Performance Indexes
 -- ==============================================================================
@@ -187,10 +163,6 @@ CREATE INDEX IF NOT EXISTS idx_goals_user_id ON public.goals(user_id);
 CREATE INDEX IF NOT EXISTS idx_goals_subject_id ON public.goals(subject_id);
 CREATE INDEX IF NOT EXISTS idx_goals_week_start ON public.goals(user_id, week_start_date);
 
-CREATE INDEX IF NOT EXISTS idx_notes_user_id ON public.notes(user_id);
-CREATE INDEX IF NOT EXISTS idx_notes_subject_id ON public.notes(subject_id);
-CREATE INDEX IF NOT EXISTS idx_notes_task_id ON public.notes(task_id);
-
 CREATE INDEX IF NOT EXISTS idx_recurring_events_user_id ON public.recurring_events(user_id);
 CREATE INDEX IF NOT EXISTS idx_recurring_events_subject_id ON public.recurring_events(subject_id);
 CREATE INDEX IF NOT EXISTS idx_recurring_events_day ON public.recurring_events(user_id, day_of_week);
@@ -204,7 +176,6 @@ ALTER TABLE public.tasks ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.study_blocks ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.study_sessions ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.goals ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.notes ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.recurring_events ENABLE ROW LEVEL SECURITY;
 
 -- Subjects Policies
@@ -315,28 +286,6 @@ CREATE POLICY "Users can update their own goals"
 DROP POLICY IF EXISTS "Users can delete their own goals" ON public.goals;
 CREATE POLICY "Users can delete their own goals"
   ON public.goals FOR DELETE TO authenticated
-  USING ((select auth.uid()) = user_id);
-
--- Notes Policies
-DROP POLICY IF EXISTS "Users can view their own notes" ON public.notes;
-CREATE POLICY "Users can view their own notes"
-  ON public.notes FOR SELECT TO authenticated
-  USING ((select auth.uid()) = user_id);
-
-DROP POLICY IF EXISTS "Users can insert their own notes" ON public.notes;
-CREATE POLICY "Users can insert their own notes"
-  ON public.notes FOR INSERT TO authenticated
-  WITH CHECK ((select auth.uid()) = user_id);
-
-DROP POLICY IF EXISTS "Users can update their own notes" ON public.notes;
-CREATE POLICY "Users can update their own notes"
-  ON public.notes FOR UPDATE TO authenticated
-  USING ((select auth.uid()) = user_id)
-  WITH CHECK ((select auth.uid()) = user_id);
-
-DROP POLICY IF EXISTS "Users can delete their own notes" ON public.notes;
-CREATE POLICY "Users can delete their own notes"
-  ON public.notes FOR DELETE TO authenticated
   USING ((select auth.uid()) = user_id);
 
 -- Recurring Events Policies
