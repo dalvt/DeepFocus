@@ -1,0 +1,336 @@
+-- ==============================================================================
+-- Migration: DeepFocus Initial Database Schema
+-- Description: Core schema for DeepFocus study organizer, scoped to auth.users via RLS.
+-- ==============================================================================
+
+-- 1. Custom Enum Types
+CREATE TYPE task_priority AS ENUM ('low', 'med', 'high');
+CREATE TYPE task_status AS ENUM ('pending', 'in_progress', 'done');
+CREATE TYPE task_type AS ENUM ('task', 'exam', 'deadline');
+CREATE TYPE study_block_type AS ENUM ('pomodoro', 'manual');
+
+-- 2. Utility Trigger Function for updated_at timestamps
+CREATE OR REPLACE FUNCTION public.handle_updated_at()
+RETURNS TRIGGER AS $$
+BEGIN
+  NEW.updated_at = now();
+  RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+-- ==============================================================================
+-- 3. Tables Definition
+-- ==============================================================================
+
+-- Subjects: Academic courses, curriculum modules, and credit weights
+CREATE TABLE public.subjects (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id UUID NOT NULL DEFAULT auth.uid() REFERENCES auth.users(id) ON DELETE CASCADE,
+  name TEXT NOT NULL,
+  color TEXT NOT NULL DEFAULT '#6366f1',
+  professor TEXT,
+  credits INTEGER NOT NULL DEFAULT 3 CHECK (credits >= 0),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- Tasks: Assignments, homework, exams, and project milestones
+CREATE TABLE public.tasks (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id UUID NOT NULL DEFAULT auth.uid() REFERENCES auth.users(id) ON DELETE CASCADE,
+  subject_id UUID NOT NULL REFERENCES public.subjects(id) ON DELETE CASCADE,
+  title TEXT NOT NULL,
+  description TEXT,
+  due_date TIMESTAMPTZ,
+  priority task_priority NOT NULL DEFAULT 'med',
+  status task_status NOT NULL DEFAULT 'pending',
+  type task_type NOT NULL DEFAULT 'task',
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- Study Blocks: Timeboxed blocks scheduled on calendar / agenda
+CREATE TABLE public.study_blocks (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id UUID NOT NULL DEFAULT auth.uid() REFERENCES auth.users(id) ON DELETE CASCADE,
+  subject_id UUID NOT NULL REFERENCES public.subjects(id) ON DELETE CASCADE,
+  task_id UUID REFERENCES public.tasks(id) ON DELETE SET NULL,
+  start_time TIMESTAMPTZ NOT NULL,
+  end_time TIMESTAMPTZ NOT NULL,
+  planned BOOLEAN NOT NULL DEFAULT true,
+  type study_block_type NOT NULL DEFAULT 'pomodoro',
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  CONSTRAINT check_study_block_times CHECK (end_time > start_time)
+);
+
+-- Study Sessions: Logged historical focus sessions completed by the user
+CREATE TABLE public.study_sessions (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id UUID NOT NULL DEFAULT auth.uid() REFERENCES auth.users(id) ON DELETE CASCADE,
+  study_block_id UUID REFERENCES public.study_blocks(id) ON DELETE SET NULL,
+  subject_id UUID NOT NULL REFERENCES public.subjects(id) ON DELETE CASCADE,
+  duration_minutes INTEGER NOT NULL CHECK (duration_minutes >= 0),
+  started_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- Goals: Weekly study targets in minutes per subject or general
+CREATE TABLE public.goals (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id UUID NOT NULL DEFAULT auth.uid() REFERENCES auth.users(id) ON DELETE CASCADE,
+  subject_id UUID REFERENCES public.subjects(id) ON DELETE CASCADE,
+  target_minutes_per_week INTEGER NOT NULL CHECK (target_minutes_per_week > 0),
+  week_start_date DATE NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  CONSTRAINT unique_user_subject_week_goal UNIQUE (user_id, subject_id, week_start_date)
+);
+
+-- Notes: Study notes attached to subjects, tasks, or standalone
+CREATE TABLE public.notes (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id UUID NOT NULL DEFAULT auth.uid() REFERENCES auth.users(id) ON DELETE CASCADE,
+  subject_id UUID REFERENCES public.subjects(id) ON DELETE SET NULL,
+  task_id UUID REFERENCES public.tasks(id) ON DELETE SET NULL,
+  content TEXT NOT NULL DEFAULT '',
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TRIGGER set_notes_updated_at
+  BEFORE UPDATE ON public.notes
+  FOR EACH ROW
+  EXECUTE FUNCTION public.handle_updated_at();
+
+-- Recurring Events: Weekly scheduled classes, lectures, or regular study blocks
+CREATE TABLE public.recurring_events (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id UUID NOT NULL DEFAULT auth.uid() REFERENCES auth.users(id) ON DELETE CASCADE,
+  subject_id UUID NOT NULL REFERENCES public.subjects(id) ON DELETE CASCADE,
+  title TEXT NOT NULL,
+  day_of_week SMALLINT NOT NULL CHECK (day_of_week BETWEEN 0 AND 6), -- 0 = Sunday, 1 = Monday, ..., 6 = Saturday
+  start_time TIME NOT NULL,
+  end_time TIME NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  CONSTRAINT check_recurring_event_times CHECK (end_time > start_time)
+);
+
+-- ==============================================================================
+-- 4. Performance Indexes (Essential for Supabase Free Tier query planning & RLS)
+-- ==============================================================================
+
+-- Subjects
+CREATE INDEX idx_subjects_user_id ON public.subjects(user_id);
+
+-- Tasks
+CREATE INDEX idx_tasks_user_id ON public.tasks(user_id);
+CREATE INDEX idx_tasks_subject_id ON public.tasks(subject_id);
+CREATE INDEX idx_tasks_user_due_date ON public.tasks(user_id, due_date);
+CREATE INDEX idx_tasks_user_status ON public.tasks(user_id, status);
+
+-- Study Blocks
+CREATE INDEX idx_study_blocks_user_id ON public.study_blocks(user_id);
+CREATE INDEX idx_study_blocks_subject_id ON public.study_blocks(subject_id);
+CREATE INDEX idx_study_blocks_task_id ON public.study_blocks(task_id);
+CREATE INDEX idx_study_blocks_user_start_time ON public.study_blocks(user_id, start_time);
+
+-- Study Sessions
+CREATE INDEX idx_study_sessions_user_id ON public.study_sessions(user_id);
+CREATE INDEX idx_study_sessions_subject_id ON public.study_sessions(subject_id);
+CREATE INDEX idx_study_sessions_study_block_id ON public.study_sessions(study_block_id);
+CREATE INDEX idx_study_sessions_user_started_at ON public.study_sessions(user_id, started_at);
+
+-- Goals
+CREATE INDEX idx_goals_user_id ON public.goals(user_id);
+CREATE INDEX idx_goals_subject_id ON public.goals(subject_id);
+CREATE INDEX idx_goals_week_start ON public.goals(user_id, week_start_date);
+
+-- Notes
+CREATE INDEX idx_notes_user_id ON public.notes(user_id);
+CREATE INDEX idx_notes_subject_id ON public.notes(subject_id);
+CREATE INDEX idx_notes_task_id ON public.notes(task_id);
+
+-- Recurring Events
+CREATE INDEX idx_recurring_events_user_id ON public.recurring_events(user_id);
+CREATE INDEX idx_recurring_events_subject_id ON public.recurring_events(subject_id);
+CREATE INDEX idx_recurring_events_day ON public.recurring_events(user_id, day_of_week);
+
+-- ==============================================================================
+-- 5. Row-Level Security (RLS) Configuration
+-- ==============================================================================
+
+-- Enable RLS across all tables
+ALTER TABLE public.subjects ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.tasks ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.study_blocks ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.study_sessions ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.goals ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.notes ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.recurring_events ENABLE ROW LEVEL SECURITY;
+
+-- Note on (select auth.uid()):
+-- Wrapping auth.uid() in a scalar subselect allows PostgreSQL query planner to cache
+-- the authentication context per statement rather than re-evaluating on every row scanned.
+
+-- Policies for: subjects
+CREATE POLICY "Users can view their own subjects"
+  ON public.subjects FOR SELECT
+  TO authenticated
+  USING ((select auth.uid()) = user_id);
+
+CREATE POLICY "Users can insert their own subjects"
+  ON public.subjects FOR INSERT
+  TO authenticated
+  WITH CHECK ((select auth.uid()) = user_id);
+
+CREATE POLICY "Users can update their own subjects"
+  ON public.subjects FOR UPDATE
+  TO authenticated
+  USING ((select auth.uid()) = user_id)
+  WITH CHECK ((select auth.uid()) = user_id);
+
+CREATE POLICY "Users can delete their own subjects"
+  ON public.subjects FOR DELETE
+  TO authenticated
+  USING ((select auth.uid()) = user_id);
+
+-- Policies for: tasks
+CREATE POLICY "Users can view their own tasks"
+  ON public.tasks FOR SELECT
+  TO authenticated
+  USING ((select auth.uid()) = user_id);
+
+CREATE POLICY "Users can insert their own tasks"
+  ON public.tasks FOR INSERT
+  TO authenticated
+  WITH CHECK ((select auth.uid()) = user_id);
+
+CREATE POLICY "Users can update their own tasks"
+  ON public.tasks FOR UPDATE
+  TO authenticated
+  USING ((select auth.uid()) = user_id)
+  WITH CHECK ((select auth.uid()) = user_id);
+
+CREATE POLICY "Users can delete their own tasks"
+  ON public.tasks FOR DELETE
+  TO authenticated
+  USING ((select auth.uid()) = user_id);
+
+-- Policies for: study_blocks
+CREATE POLICY "Users can view their own study blocks"
+  ON public.study_blocks FOR SELECT
+  TO authenticated
+  USING ((select auth.uid()) = user_id);
+
+CREATE POLICY "Users can insert their own study blocks"
+  ON public.study_blocks FOR INSERT
+  TO authenticated
+  WITH CHECK ((select auth.uid()) = user_id);
+
+CREATE POLICY "Users can update their own study blocks"
+  ON public.study_blocks FOR UPDATE
+  TO authenticated
+  USING ((select auth.uid()) = user_id)
+  WITH CHECK ((select auth.uid()) = user_id);
+
+CREATE POLICY "Users can delete their own study blocks"
+  ON public.study_blocks FOR DELETE
+  TO authenticated
+  USING ((select auth.uid()) = user_id);
+
+-- Policies for: study_sessions
+CREATE POLICY "Users can view their own study sessions"
+  ON public.study_sessions FOR SELECT
+  TO authenticated
+  USING ((select auth.uid()) = user_id);
+
+CREATE POLICY "Users can insert their own study sessions"
+  ON public.study_sessions FOR INSERT
+  TO authenticated
+  WITH CHECK ((select auth.uid()) = user_id);
+
+CREATE POLICY "Users can update their own study sessions"
+  ON public.study_sessions FOR UPDATE
+  TO authenticated
+  USING ((select auth.uid()) = user_id)
+  WITH CHECK ((select auth.uid()) = user_id);
+
+CREATE POLICY "Users can delete their own study sessions"
+  ON public.study_sessions FOR DELETE
+  TO authenticated
+  USING ((select auth.uid()) = user_id);
+
+-- Policies for: goals
+CREATE POLICY "Users can view their own goals"
+  ON public.goals FOR SELECT
+  TO authenticated
+  USING ((select auth.uid()) = user_id);
+
+CREATE POLICY "Users can insert their own goals"
+  ON public.goals FOR INSERT
+  TO authenticated
+  WITH CHECK ((select auth.uid()) = user_id);
+
+CREATE POLICY "Users can update their own goals"
+  ON public.goals FOR UPDATE
+  TO authenticated
+  USING ((select auth.uid()) = user_id)
+  WITH CHECK ((select auth.uid()) = user_id);
+
+CREATE POLICY "Users can delete their own goals"
+  ON public.goals FOR DELETE
+  TO authenticated
+  USING ((select auth.uid()) = user_id);
+
+-- Policies for: notes
+CREATE POLICY "Users can view their own notes"
+  ON public.notes FOR SELECT
+  TO authenticated
+  USING ((select auth.uid()) = user_id);
+
+CREATE POLICY "Users can insert their own notes"
+  ON public.notes FOR INSERT
+  TO authenticated
+  WITH CHECK ((select auth.uid()) = user_id);
+
+CREATE POLICY "Users can update their own notes"
+  ON public.notes FOR UPDATE
+  TO authenticated
+  USING ((select auth.uid()) = user_id)
+  WITH CHECK ((select auth.uid()) = user_id);
+
+CREATE POLICY "Users can delete their own notes"
+  ON public.notes FOR DELETE
+  TO authenticated
+  USING ((select auth.uid()) = user_id);
+
+-- Policies for: recurring_events
+CREATE POLICY "Users can view their own recurring events"
+  ON public.recurring_events FOR SELECT
+  TO authenticated
+  USING ((select auth.uid()) = user_id);
+
+CREATE POLICY "Users can insert their own recurring events"
+  ON public.recurring_events FOR INSERT
+  TO authenticated
+  WITH CHECK ((select auth.uid()) = user_id);
+
+CREATE POLICY "Users can update their own recurring events"
+  ON public.recurring_events FOR UPDATE
+  TO authenticated
+  USING ((select auth.uid()) = user_id)
+  WITH CHECK ((select auth.uid()) = user_id);
+
+CREATE POLICY "Users can delete their own recurring events"
+  ON public.recurring_events FOR DELETE
+  TO authenticated
+  USING ((select auth.uid()) = user_id);
+
+-- ==============================================================================
+-- 6. Role Permissions (Grants access to authenticated & anon roles under RLS)
+-- ==============================================================================
+
+GRANT USAGE ON SCHEMA public TO anon, authenticated;
+GRANT ALL ON ALL TABLES IN SCHEMA public TO authenticated;
+GRANT ALL ON ALL SEQUENCES IN SCHEMA public TO authenticated;
+GRANT ALL ON ALL ROUTINES IN SCHEMA public TO authenticated;
+
+-- Allow anon read access so RLS policies can evaluate safely (returning 0 rows rather than 42501 error)
+GRANT SELECT ON ALL TABLES IN SCHEMA public TO anon;

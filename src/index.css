@@ -1,0 +1,99 @@
+@import 'tailwindcss';
+
+:root {
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background-color: #090d16;
+  color: #f1f5f9;
+  font-family:
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    Roboto,
+    Oxygen,
+    Ubuntu,
+    Cantarell,
+    'Open Sans',
+    'Helvetica Neue',
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+/* Light Theme Overrides */
+html.light {
+  color-scheme: light;
+}
+
+html.light body {
+  background-color: #f8fafc;
+  color: #0f172a;
+}
+
+/* Neutral Surfaces */
+html.light .bg-slate-950,
+html.light [class*='bg-slate-950'] {
+  background-color: #ffffff;
+}
+
+html.light .bg-slate-900,
+html.light [class*='bg-slate-900'] {
+  background-color: #ffffff;
+}
+
+html.light .bg-slate-800,
+html.light [class*='bg-slate-800'] {
+  background-color: #f1f5f9;
+}
+
+/* Borders */
+html.light .border-slate-800,
+html.light [class*='border-slate-800'] {
+  border-color: #e2e8f0;
+}
+
+html.light .border-slate-700,
+html.light [class*='border-slate-700'] {
+  border-color: #cbd5e1;
+}
+
+/* Text Overrides - exclude buttons and badges with colorful solid backgrounds */
+html.light .text-white:not([class*='bg-indigo']):not([class*='bg-blue']):not([class*='bg-emerald']):not([class*='bg-rose']):not([class*='bg-amber']):not([class*='bg-gradient']):not([class*='bg-purple']):not([class*='bg-violet']) {
+  color: #0f172a;
+}
+
+html.light .text-slate-100:not([class*='bg-indigo']):not([class*='bg-blue']):not([class*='bg-emerald']):not([class*='bg-rose']):not([class*='bg-amber']):not([class*='bg-gradient']) {
+  color: #0f172a;
+}
+
+html.light .text-slate-200,
+html.light .text-slate-300 {
+  color: #1e293b;
+}
+
+html.light .text-slate-400 {
+  color: #64748b;
+}
+
+html.light .text-slate-500 {
+  color: #64748b;
+}
+
+/* Form inputs & dropdowns */
+html.light input,
+html.light select,
+html.light textarea {
+  color: #0f172a !important;
+}
+
+html.light input::placeholder,
+html.light textarea::placeholder {
+  color: #94a3b8 !important;
+}
