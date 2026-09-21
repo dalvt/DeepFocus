@@ -8,6 +8,7 @@ import { TasksPage } from '@/features/tasks/pages/TasksPage'
 import { TimerPage } from '@/features/timer/pages/TimerPage'
 import { MetricsPage } from '@/features/metrics/pages/MetricsPage'
 import { GoalsPage } from '@/features/goals/pages/GoalsPage'
+import { ReviewsPage } from '@/features/reviews'
 import { SettingsPage } from '@/features/settings/pages/SettingsPage'
 
 export const router = createBrowserRouter([
@@ -42,6 +43,10 @@ export const router = createBrowserRouter([
       {
         path: 'timer',
         element: <TimerPage />,
+      },
+      {
+        path: 'reviews',
+        element: <ReviewsPage />,
       },
       {
         path: 'metrics',

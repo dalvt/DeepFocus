@@ -4,6 +4,7 @@ import type {
   StudyBlockType,
 } from '@/types/database.types'
 import type { TaskWithSubject } from '@/features/tasks'
+import type { ReviewItemWithSubject } from '@/features/reviews'
 
 export type CalendarViewMode = 'month' | 'week' | 'day'
 
@@ -12,6 +13,7 @@ export interface CalendarFilterState {
   showExamsDeadlines: boolean
   showStudyBlocks: boolean
   showRecurringClasses: boolean
+  showReviews: boolean
   selectedSubjectId: string | 'all'
 }
 
@@ -24,7 +26,7 @@ export interface RecurringEventWithSubject extends BaseRecurringEvent {
   subject?: { id: string; name: string; color: string } | null
 }
 
-export type UnifiedItemType = 'task' | 'exam_deadline' | 'study_block' | 'recurring_class'
+export type UnifiedItemType = 'task' | 'exam_deadline' | 'study_block' | 'recurring_class' | 'review'
 
 export interface UnifiedCalendarItem {
   id: string
@@ -41,6 +43,7 @@ export interface UnifiedCalendarItem {
   rawTask?: TaskWithSubject
   rawStudyBlock?: StudyBlockWithSubject
   rawRecurringEvent?: RecurringEventWithSubject
+  rawReviewItem?: ReviewItemWithSubject
 }
 
 export interface StudyBlockFormData {

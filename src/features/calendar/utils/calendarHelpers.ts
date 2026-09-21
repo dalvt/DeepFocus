@@ -1,4 +1,5 @@
 import type { TaskWithSubject } from '@/features/tasks'
+import type { ReviewItemWithSubject } from '@/features/reviews'
 import type {
   StudyBlockWithSubject,
   RecurringEventWithSubject,
@@ -74,6 +75,7 @@ export const unifyCalendarItems = (
   recurringEvents: RecurringEventWithSubject[],
   visibleDates: Date[],
   filters: CalendarFilterState,
+  reviewItems: ReviewItemWithSubject[] = [],
 ): UnifiedCalendarItem[] => {
   const items: UnifiedCalendarItem[] = []
 
@@ -163,6 +165,30 @@ export const unifyCalendarItems = (
           subjectColor: rec.subject?.color || '#3b82f6',
           rawRecurringEvent: rec,
         })
+      })
+    })
+  }
+
+  // 4. Process Spaced Repetition Scheduled Reviews
+  if (filters.showReviews) {
+    reviewItems.forEach((rev) => {
+      if (!rev.next_review_date) return
+      if (filters.selectedSubjectId !== 'all' && rev.subject_id !== filters.selectedSubjectId) {
+        return
+      }
+
+      const revDate = new Date(rev.next_review_date)
+      const end = new Date(revDate.getTime() + 30 * 60 * 1000)
+
+      items.push({
+        id: `review-${rev.id}`,
+        title: `Review: ${rev.title}`,
+        itemType: 'review',
+        startTime: revDate,
+        endTime: end,
+        subjectName: rev.subject?.name || 'Review',
+        subjectColor: rev.subject?.color || '#a855f7',
+        rawReviewItem: rev,
       })
     })
   }

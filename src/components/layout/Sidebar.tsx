@@ -11,9 +11,11 @@ import {
   Settings,
   Sparkles,
   Flame,
+  Brain,
 } from 'lucide-react'
 
 import { useAuth } from '@/features/auth'
+import { useReviewItemsQuery, isItemDue } from '@/features/reviews'
 
 interface NavItem {
   name: string
@@ -28,12 +30,15 @@ const primaryNavItems: NavItem[] = [
   { name: 'Timer', to: '/timer', icon: Timer },
   { name: 'Calendar', to: '/calendar', icon: CalendarDays },
   { name: 'Subjects', to: '/subjects', icon: BookOpen },
+  { name: 'Reviews', to: '/reviews', icon: Brain },
   { name: 'Goals', to: '/goals', icon: Target },
   { name: 'Metrics', to: '/metrics', icon: BarChart3 },
 ]
 
 export const Sidebar: React.FC = () => {
   const { user } = useAuth()
+  const { data: reviewItems = [] } = useReviewItemsQuery()
+  const dueReviewsCount = reviewItems.filter((i) => isItemDue(i.next_review_date)).length
   return (
     <aside className="hidden h-screen w-64 flex-col border-r border-slate-800/80 bg-slate-950/95 p-4 md:flex lg:w-72">
       {/* Brand Header */}
@@ -98,11 +103,15 @@ export const Sidebar: React.FC = () => {
                       />
                       <span>{item.name}</span>
                     </div>
-                    {item.badge && (
+                    {item.to === '/reviews' && dueReviewsCount > 0 ? (
+                      <span className="rounded-full bg-amber-500/20 border border-amber-500/30 px-2 py-0.5 text-[11px] font-bold text-amber-300 animate-pulse">
+                        {dueReviewsCount}
+                      </span>
+                    ) : item.badge ? (
                       <span className="rounded-full bg-indigo-500/20 px-2 py-0.5 text-[11px] font-medium text-indigo-300">
                         {item.badge}
                       </span>
-                    )}
+                    ) : null}
                   </>
                 )}
               </NavLink>

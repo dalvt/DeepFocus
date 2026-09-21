@@ -1,5 +1,5 @@
 import React from 'react'
-import { Plus, BookOpen, Clock, AlertTriangle, FileText } from 'lucide-react'
+import { Plus, BookOpen, Clock, AlertTriangle, FileText, Brain } from 'lucide-react'
 import { isSameDay, isToday } from '../utils/calendarHelpers'
 import type { UnifiedCalendarItem } from '../types'
 
@@ -34,6 +34,8 @@ export const MonthView: React.FC<MonthViewProps> = ({
         return <BookOpen className="h-2.5 w-2.5 shrink-0" />
       case 'study_block':
         return <Clock className="h-2.5 w-2.5 shrink-0" />
+      case 'review':
+        return <Brain className="h-2.5 w-2.5 shrink-0" />
     }
   }
 

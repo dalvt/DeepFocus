@@ -17,6 +17,7 @@ import {
   Sparkles,
   Loader2,
   Check,
+  Brain,
 } from 'lucide-react'
 import { useTheme } from '@/context/ThemeContext'
 import { useCreateTaskMutation } from '@/features/tasks/api/useTasks'
@@ -125,6 +126,18 @@ const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({ onClose }) =>
         onClose()
       },
     },
+    {
+      id: 'action-reviews',
+      title: 'Review Due Cards',
+      subtitle: 'Start spaced repetition study session',
+      icon: <Brain className="h-4 w-4 text-indigo-400" />,
+      category: 'Actions',
+      keywords: ['review', 'flashcards', 'spaced', 'repetition', 'sm2', 'study', 'cards'],
+      onSelect: () => {
+        navigate('/reviews')
+        onClose()
+      },
+    },
 
     // Navigation
     {
@@ -184,6 +197,18 @@ const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({ onClose }) =>
       keywords: ['subjects', 'courses', 'classes', 'professors'],
       onSelect: () => {
         navigate('/subjects')
+        onClose()
+      },
+    },
+    {
+      id: 'nav-reviews',
+      title: 'Go to Reviews & Spaced Repetition',
+      subtitle: 'Flashcards, recall topics & SM-2 schedules',
+      icon: <Brain className="h-4 w-4 text-indigo-400" />,
+      category: 'Navigation',
+      keywords: ['reviews', 'flashcards', 'anki', 'memory', 'repetition', 'topics', 'cards'],
+      onSelect: () => {
+        navigate('/reviews')
         onClose()
       },
     },

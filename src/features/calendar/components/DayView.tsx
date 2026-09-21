@@ -1,5 +1,5 @@
 import React from 'react'
-import { Plus, Clock, BookOpen, AlertTriangle, FileText } from 'lucide-react'
+import { Plus, Clock, BookOpen, AlertTriangle, FileText, Brain } from 'lucide-react'
 import { isSameDay, isToday } from '../utils/calendarHelpers'
 import { Badge } from '@/components/common/Badge'
 import type { UnifiedCalendarItem } from '../types'
@@ -150,6 +150,7 @@ export const DayView: React.FC<DayViewProps> = ({
                             <AlertTriangle className="h-4 w-4 text-rose-400" />
                           )}
                           {item.itemType === 'task' && <FileText className="h-4 w-4" />}
+                          {item.itemType === 'review' && <Brain className="h-4 w-4" />}
                         </span>
 
                         <div className="truncate">

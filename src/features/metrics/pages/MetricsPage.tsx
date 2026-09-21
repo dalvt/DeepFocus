@@ -11,6 +11,7 @@ import { TaskCompletionChart } from '../components/TaskCompletionChart'
 import { StudyConsistencyHeatmap } from '../components/StudyConsistencyHeatmap'
 import { GoalProgressCard } from '../components/GoalProgressCard'
 import { StreakHeroCard } from '../components/StreakHeroCard'
+import { ReviewMetricsCard } from '@/features/reviews'
 import type { TimeframeOption } from '../types'
 
 export const MetricsPage: React.FC = () => {
@@ -96,7 +97,10 @@ export const MetricsPage: React.FC = () => {
             <GoalProgressCard items={metrics.goalsProgress} subjects={subjects} />
           </div>
 
-          {/* 4. Full Width: GitHub-Style Study Consistency Heatmap (~4 Months) */}
+          {/* 4. Spaced Repetition Recall & Retention Analytics */}
+          <ReviewMetricsCard />
+
+          {/* 5. Full Width: GitHub-Style Study Consistency Heatmap (~4 Months) */}
           <StudyConsistencyHeatmap days={metrics.heatmapDays} />
         </>
       )}

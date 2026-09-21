@@ -29,6 +29,7 @@ type StudyBlockInsert = Database['public']['Tables']['study_blocks']['Insert']
 type StudySessionInsert = Database['public']['Tables']['study_sessions']['Insert']
 type GoalInsert = Database['public']['Tables']['goals']['Insert']
 type RecurringEventInsert = Database['public']['Tables']['recurring_events']['Insert']
+type ReviewItemInsert = Database['public']['Tables']['review_items']['Insert']
 
 interface BackupPayload {
   app: string
@@ -42,6 +43,7 @@ interface BackupPayload {
     study_blocks: number
     goals: number
     recurring_events: number
+    review_items?: number
   }
   data: {
     subjects: Record<string, unknown>[]
@@ -50,6 +52,7 @@ interface BackupPayload {
     study_blocks: Record<string, unknown>[]
     goals: Record<string, unknown>[]
     recurring_events: Record<string, unknown>[]
+    review_items?: Record<string, unknown>[]
   }
 }
 
@@ -85,6 +88,7 @@ export const BackupExportSection: React.FC = () => {
         { data: studyBlocks = [], error: blockErr },
         { data: goals = [], error: goalErr },
         { data: recurringEvents = [], error: recErr },
+        { data: reviewItems = [], error: revErr },
       ] = await Promise.all([
         supabase.from('subjects').select('*').order('created_at', { ascending: true }),
         supabase.from('tasks').select('*').order('created_at', { ascending: true }),
@@ -92,10 +96,11 @@ export const BackupExportSection: React.FC = () => {
         supabase.from('study_blocks').select('*').order('start_time', { ascending: true }),
         supabase.from('goals').select('*').order('week_start_date', { ascending: true }),
         supabase.from('recurring_events').select('*').order('day_of_week', { ascending: true }),
+        supabase.from('review_items').select('*').order('created_at', { ascending: true }),
       ])
 
-      if (subErr || taskErr || sessErr || blockErr || goalErr || recErr) {
-        const anyErr = subErr || taskErr || sessErr || blockErr || goalErr || recErr
+      if (subErr || taskErr || sessErr || blockErr || goalErr || recErr || revErr) {
+        const anyErr = subErr || taskErr || sessErr || blockErr || goalErr || recErr || revErr
         throw new Error(anyErr?.message || 'Failed to query one or more tables from database')
       }
 
@@ -111,6 +116,7 @@ export const BackupExportSection: React.FC = () => {
           study_blocks: (studyBlocks || []).length,
           goals: (goals || []).length,
           recurring_events: (recurringEvents || []).length,
+          review_items: (reviewItems || []).length,
         },
         data: {
           subjects: (subjects || []) as unknown as Record<string, unknown>[],
@@ -119,6 +125,7 @@ export const BackupExportSection: React.FC = () => {
           study_blocks: (studyBlocks || []) as unknown as Record<string, unknown>[],
           goals: (goals || []) as unknown as Record<string, unknown>[],
           recurring_events: (recurringEvents || []) as unknown as Record<string, unknown>[],
+          review_items: (reviewItems || []) as unknown as Record<string, unknown>[],
         },
       }
 
@@ -173,12 +180,14 @@ export const BackupExportSection: React.FC = () => {
       const studyBlocks = Array.isArray(rawData.study_blocks) ? rawData.study_blocks : []
       const goals = Array.isArray(rawData.goals) ? rawData.goals : []
       const recurringEvents = Array.isArray(rawData.recurring_events) ? rawData.recurring_events : []
+      const reviewItems = Array.isArray(rawData.review_items) ? rawData.review_items : []
 
       if (
         subjects.length === 0 &&
         tasks.length === 0 &&
         studySessions.length === 0 &&
-        studyBlocks.length === 0
+        studyBlocks.length === 0 &&
+        reviewItems.length === 0
       ) {
         throw new Error('No compatible study records found in this backup file.')
       }
@@ -195,6 +204,7 @@ export const BackupExportSection: React.FC = () => {
           study_blocks: studyBlocks.length,
           goals: goals.length,
           recurring_events: recurringEvents.length,
+          review_items: reviewItems.length,
         },
         data: {
           subjects,
@@ -203,6 +213,7 @@ export const BackupExportSection: React.FC = () => {
           study_blocks: studyBlocks,
           goals,
           recurring_events: recurringEvents,
+          review_items: reviewItems,
         },
       })
     } catch (err) {
@@ -226,12 +237,20 @@ export const BackupExportSection: React.FC = () => {
 
     try {
       const currentUserId = user.id
-      const { subjects, tasks, study_blocks, study_sessions, goals, recurring_events } =
-        pendingBackup.data
+      const {
+        subjects,
+        tasks,
+        study_blocks,
+        study_sessions,
+        goals,
+        recurring_events,
+        review_items,
+      } = pendingBackup.data
 
       // Option A: If replace mode, clear existing user data in topological delete order
       if (importMode === 'replace') {
         setImportStatusMessage('Cleaning previous records...')
+        await supabase.from('review_items').delete().eq('user_id', currentUserId)
         await supabase.from('study_sessions').delete().eq('user_id', currentUserId)
         await supabase.from('study_blocks').delete().eq('user_id', currentUserId)
         await supabase.from('goals').delete().eq('user_id', currentUserId)
@@ -413,6 +432,38 @@ export const BackupExportSection: React.FC = () => {
         if (recErr) console.warn('[Backup] Recurring events upsert warning:', recErr)
       }
 
+      // Step 7: Spaced Repetition Review Items
+      if (review_items && review_items.length > 0) {
+        setImportStatusMessage('Importing spaced repetition review items...')
+        const sanitizedReviews: ReviewItemInsert[] = review_items
+          .filter((r) => typeof r.title === 'string' && r.title.trim().length > 0)
+          .map((r) => {
+            const subId = typeof r.subject_id === 'string' ? r.subject_id : null
+            const taskId = typeof r.task_id === 'string' ? r.task_id : null
+            return {
+              id: typeof r.id === 'string' ? r.id : undefined,
+              title: String(r.title),
+              content: typeof r.content === 'string' ? r.content : '',
+              type: r.type === 'topic' ? 'topic' : 'flashcard',
+              subject_id: subId && validSubjectIds.has(subId) ? subId : null,
+              task_id: taskId && validTaskIds.has(taskId) ? taskId : null,
+              ease_factor: typeof r.ease_factor === 'number' ? r.ease_factor : 2.5,
+              interval_days: typeof r.interval_days === 'number' ? r.interval_days : 0,
+              repetitions: typeof r.repetitions === 'number' ? r.repetitions : 0,
+              next_review_date:
+                typeof r.next_review_date === 'string'
+                  ? r.next_review_date
+                  : new Date().toISOString(),
+              user_id: currentUserId,
+            }
+          })
+
+        if (sanitizedReviews.length > 0) {
+          const { error: revErr } = await supabase.from('review_items').upsert(sanitizedReviews)
+          if (revErr) console.warn('[Backup] Review items upsert warning:', revErr)
+        }
+      }
+
       // Invalidate all React Query caches across the whole app
       await queryClient.invalidateQueries()
 
@@ -547,7 +598,7 @@ export const BackupExportSection: React.FC = () => {
             </Badge>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
+          <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 text-center">
             <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-2">
               <span className="text-lg font-bold text-white block">
                 {pendingBackup.counts.subjects}
@@ -571,6 +622,12 @@ export const BackupExportSection: React.FC = () => {
                 {pendingBackup.counts.study_blocks}
               </span>
               <span className="text-[10px] uppercase text-slate-400">Blocks</span>
+            </div>
+            <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-2">
+              <span className="text-lg font-bold text-purple-400 block">
+                {pendingBackup.counts.review_items || 0}
+              </span>
+              <span className="text-[10px] uppercase text-slate-400">Reviews</span>
             </div>
           </div>
 

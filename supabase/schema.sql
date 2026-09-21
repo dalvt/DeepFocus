@@ -30,6 +30,12 @@ EXCEPTION
   WHEN duplicate_object THEN null;
 END $$;
 
+DO $$ BEGIN
+  CREATE TYPE review_item_type AS ENUM ('topic', 'flashcard');
+EXCEPTION
+  WHEN duplicate_object THEN null;
+END $$;
+
 -- 2. Utility Trigger Function for updated_at timestamps
 CREATE OR REPLACE FUNCTION public.handle_updated_at()
 RETURNS TRIGGER AS $$
@@ -118,6 +124,33 @@ CREATE TABLE IF NOT EXISTS public.recurring_events (
   CONSTRAINT check_recurring_event_times CHECK (end_time > start_time)
 );
 
+-- Review Items: Spaced repetition flashcards and review topics
+CREATE TABLE IF NOT EXISTS public.review_items (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id UUID NOT NULL DEFAULT auth.uid() REFERENCES auth.users(id) ON DELETE CASCADE,
+  subject_id UUID REFERENCES public.subjects(id) ON DELETE SET NULL,
+  task_id UUID REFERENCES public.tasks(id) ON DELETE SET NULL,
+  type review_item_type NOT NULL DEFAULT 'flashcard',
+  title TEXT NOT NULL,
+  content TEXT NOT NULL DEFAULT '',
+  ease_factor NUMERIC(4,2) NOT NULL DEFAULT 2.50 CHECK (ease_factor >= 1.30),
+  interval_days INTEGER NOT NULL DEFAULT 0 CHECK (interval_days >= 0),
+  repetitions INTEGER NOT NULL DEFAULT 0 CHECK (repetitions >= 0),
+  next_review_date TIMESTAMPTZ NOT NULL DEFAULT now(),
+  last_reviewed_at TIMESTAMPTZ,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- Review Logs: Spaced repetition historical review audit logs
+CREATE TABLE IF NOT EXISTS public.review_logs (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id UUID NOT NULL DEFAULT auth.uid() REFERENCES auth.users(id) ON DELETE CASCADE,
+  review_item_id UUID NOT NULL REFERENCES public.review_items(id) ON DELETE CASCADE,
+  rating SMALLINT NOT NULL CHECK (rating BETWEEN 1 AND 4),
+  reviewed_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  scheduled_days INTEGER NOT NULL DEFAULT 1
+);
+
 -- ==============================================================================
 -- 3.1 Compatibility / Upgrade Safeguards (for existing databases)
 -- ==============================================================================
@@ -167,6 +200,15 @@ CREATE INDEX IF NOT EXISTS idx_recurring_events_user_id ON public.recurring_even
 CREATE INDEX IF NOT EXISTS idx_recurring_events_subject_id ON public.recurring_events(subject_id);
 CREATE INDEX IF NOT EXISTS idx_recurring_events_day ON public.recurring_events(user_id, day_of_week);
 
+CREATE INDEX IF NOT EXISTS idx_review_items_user_id ON public.review_items(user_id);
+CREATE INDEX IF NOT EXISTS idx_review_items_subject_id ON public.review_items(subject_id);
+CREATE INDEX IF NOT EXISTS idx_review_items_task_id ON public.review_items(task_id);
+CREATE INDEX IF NOT EXISTS idx_review_items_due ON public.review_items(user_id, next_review_date);
+
+CREATE INDEX IF NOT EXISTS idx_review_logs_user_id ON public.review_logs(user_id);
+CREATE INDEX IF NOT EXISTS idx_review_logs_item ON public.review_logs(review_item_id);
+CREATE INDEX IF NOT EXISTS idx_review_logs_user_reviewed ON public.review_logs(user_id, reviewed_at);
+
 -- ==============================================================================
 -- 5. Row-Level Security (RLS) Configuration
 -- ==============================================================================
@@ -177,6 +219,8 @@ ALTER TABLE public.study_blocks ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.study_sessions ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.goals ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.recurring_events ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.review_items ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.review_logs ENABLE ROW LEVEL SECURITY;
 
 -- Subjects Policies
 DROP POLICY IF EXISTS "Users can view their own subjects" ON public.subjects;
@@ -308,6 +352,50 @@ CREATE POLICY "Users can update their own recurring events"
 DROP POLICY IF EXISTS "Users can delete their own recurring events" ON public.recurring_events;
 CREATE POLICY "Users can delete their own recurring events"
   ON public.recurring_events FOR DELETE TO authenticated
+  USING ((select auth.uid()) = user_id);
+
+-- Review Items Policies
+DROP POLICY IF EXISTS "Users can view their own review items" ON public.review_items;
+CREATE POLICY "Users can view their own review items"
+  ON public.review_items FOR SELECT TO authenticated
+  USING ((select auth.uid()) = user_id);
+
+DROP POLICY IF EXISTS "Users can insert their own review items" ON public.review_items;
+CREATE POLICY "Users can insert their own review items"
+  ON public.review_items FOR INSERT TO authenticated
+  WITH CHECK ((select auth.uid()) = user_id);
+
+DROP POLICY IF EXISTS "Users can update their own review items" ON public.review_items;
+CREATE POLICY "Users can update their own review items"
+  ON public.review_items FOR UPDATE TO authenticated
+  USING ((select auth.uid()) = user_id)
+  WITH CHECK ((select auth.uid()) = user_id);
+
+DROP POLICY IF EXISTS "Users can delete their own review items" ON public.review_items;
+CREATE POLICY "Users can delete their own review items"
+  ON public.review_items FOR DELETE TO authenticated
+  USING ((select auth.uid()) = user_id);
+
+-- Review Logs Policies
+DROP POLICY IF EXISTS "Users can view their own review logs" ON public.review_logs;
+CREATE POLICY "Users can view their own review logs"
+  ON public.review_logs FOR SELECT TO authenticated
+  USING ((select auth.uid()) = user_id);
+
+DROP POLICY IF EXISTS "Users can insert their own review logs" ON public.review_logs;
+CREATE POLICY "Users can insert their own review logs"
+  ON public.review_logs FOR INSERT TO authenticated
+  WITH CHECK ((select auth.uid()) = user_id);
+
+DROP POLICY IF EXISTS "Users can update their own review logs" ON public.review_logs;
+CREATE POLICY "Users can update their own review logs"
+  ON public.review_logs FOR UPDATE TO authenticated
+  USING ((select auth.uid()) = user_id)
+  WITH CHECK ((select auth.uid()) = user_id);
+
+DROP POLICY IF EXISTS "Users can delete their own review logs" ON public.review_logs;
+CREATE POLICY "Users can delete their own review logs"
+  ON public.review_logs FOR DELETE TO authenticated
   USING ((select auth.uid()) = user_id);
 
 -- 6. Schema Grants

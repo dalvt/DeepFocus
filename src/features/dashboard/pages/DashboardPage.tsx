@@ -13,6 +13,7 @@ import {
   Sparkles,
   CalendarClock,
   Target,
+  Brain,
 } from 'lucide-react'
 import { PageHeader } from '@/components/common/PageHeader'
 import { Card } from '@/components/common/Card'
@@ -22,6 +23,7 @@ import { useTasksQuery, useUpdateTaskMutation } from '@/features/tasks'
 import { useSubjectsQuery } from '@/features/subjects'
 import { useStudyBlocksQuery, useRecurringEventsQuery } from '@/features/calendar'
 import { useGoalsQuery } from '@/features/goals'
+import { useReviewItemsQuery, ReviewsDueWidget, isItemDue } from '@/features/reviews'
 import { useMetricsData, toDateKey, getWeekStart } from '@/features/metrics/api/useMetricsData'
 import type { TaskWithSubject } from '@/features/tasks/types'
 import type { StudyBlockWithSubject, RecurringEventWithSubject } from '@/features/calendar/types'
@@ -30,7 +32,7 @@ interface AgendaItem {
   id: string
   title: string
   timeStr: string
-  type: 'task' | 'study_block' | 'class'
+  type: 'task' | 'study_block' | 'class' | 'review'
   subjectName: string
   subjectColor: string
   isDone?: boolean
@@ -48,6 +50,7 @@ export const DashboardPage: React.FC = () => {
   const { data: subjects = [] } = useSubjectsQuery()
   const { data: studyBlocks = [] } = useStudyBlocksQuery()
   const { data: recurringEvents = [] } = useRecurringEventsQuery()
+  const { data: reviewItems = [] } = useReviewItemsQuery()
   const { data: metrics } = useMetricsData('week')
 
   const weekStartKey = toDateKey(getWeekStart(today))
@@ -78,9 +81,23 @@ export const DashboardPage: React.FC = () => {
     return `${m}m`
   }
 
-  // 3. Today's Agenda (Tasks due today + scheduled study blocks + recurring classes)
+  // 3. Today's Agenda (Tasks due today + scheduled study blocks + recurring classes + reviews)
   const agendaItems = useMemo((): AgendaItem[] => {
     const items: AgendaItem[] = []
+
+    // Reviews due today or overdue
+    reviewItems.forEach((rev) => {
+      if (isItemDue(rev.next_review_date)) {
+        items.push({
+          id: `review-${rev.id}`,
+          title: `Review: ${rev.title}`,
+          timeStr: 'Due Today',
+          type: 'review',
+          subjectName: rev.subject?.name || 'General',
+          subjectColor: rev.subject?.color || '#a855f7',
+        })
+      }
+    })
 
     // Study Blocks for today
     studyBlocks.forEach((block) => {
@@ -152,7 +169,7 @@ export const DashboardPage: React.FC = () => {
       if (a.type !== 'task' && b.type === 'task') return -1
       return a.timeStr.localeCompare(b.timeStr)
     })
-  }, [studyBlocks, recurringEvents, tasks, todayKey, currentDayOfWeek])
+  }, [studyBlocks, recurringEvents, tasks, reviewItems, todayKey, currentDayOfWeek])
 
   // 4. Upcoming Deadlines within 7 Days as Countdown Cards
   const upcomingDeadlines = useMemo(() => {
@@ -362,6 +379,9 @@ export const DashboardPage: React.FC = () => {
         </Card>
       </div>
 
+      {/* Spaced Repetition Due Notification Widget */}
+      <ReviewsDueWidget />
+
       {/* Main Grid: Today's Agenda (Left) & Upcoming Deadlines (Right) */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Left 2 Cols: Today's Agenda (Tasks + Study Blocks + Classes) */}
@@ -419,6 +439,7 @@ export const DashboardPage: React.FC = () => {
                 {agendaItems.map((item) => {
                   const isTask = item.type === 'task'
                   const isBlock = item.type === 'study_block'
+                  const isReview = item.type === 'review'
 
                   return (
                     <div
@@ -446,6 +467,10 @@ export const DashboardPage: React.FC = () => {
                         ) : isBlock ? (
                           <div className="flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-indigo-500/15 text-indigo-400">
                             <Timer className="h-3.5 w-3.5" />
+                          </div>
+                        ) : isReview ? (
+                          <div className="flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-purple-500/15 text-purple-400">
+                            <Brain className="h-3.5 w-3.5" />
                           </div>
                         ) : (
                           <div className="flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-cyan-500/15 text-cyan-400">
@@ -485,6 +510,18 @@ export const DashboardPage: React.FC = () => {
                               className="text-xs text-indigo-400 py-0.5 px-2"
                             >
                               Focus
+                            </Button>
+                          </Link>
+                        )}
+
+                        {isReview && (
+                          <Link to="/reviews">
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              className="text-xs text-purple-400 hover:text-purple-300 py-0.5 px-2"
+                            >
+                              Review
                             </Button>
                           </Link>
                         )}

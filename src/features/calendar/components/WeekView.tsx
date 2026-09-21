@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { Plus, Clock, BookOpen, AlertTriangle, FileText } from 'lucide-react'
+import { Plus, Clock, BookOpen, AlertTriangle, FileText, Brain } from 'lucide-react'
 import { isSameDay, isToday } from '../utils/calendarHelpers'
 import type { UnifiedCalendarItem } from '../types'
 
@@ -152,6 +152,9 @@ export const WeekView: React.FC<WeekViewProps> = ({
                               )}
                               {item.itemType === 'task' && (
                                 <FileText className="h-2.5 w-2.5 shrink-0" />
+                              )}
+                              {item.itemType === 'review' && (
+                                <Brain className="h-2.5 w-2.5 shrink-0" />
                               )}
                               <span className="truncate">{item.title}</span>
                             </div>

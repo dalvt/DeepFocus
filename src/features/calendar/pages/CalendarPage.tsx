@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useEffect } from 'react'
+import { useNavigate } from 'react-router-dom'
 import {
   ChevronLeft,
   ChevronRight,
@@ -9,6 +10,7 @@ import {
   FileText,
   Filter,
   CalendarClock,
+  Brain,
 } from 'lucide-react'
 import { PageHeader } from '@/components/common/PageHeader'
 import { Button } from '@/components/common/Button'
@@ -26,11 +28,14 @@ import {
 } from '../api/useCalendarData'
 import { useTasksQuery, useUpdateTaskMutation, useDeleteTaskMutation } from '@/features/tasks'
 import { useSubjectsQuery } from '@/features/subjects'
+import { useReviewItemsQuery } from '@/features/reviews'
 import { getMonthDays, getWeekDates, unifyCalendarItems } from '../utils/calendarHelpers'
 import type { CalendarViewMode, CalendarFilterState, UnifiedCalendarItem } from '../types'
 import type { TaskWithSubject, TaskFormData } from '@/features/tasks'
 
 export const CalendarPage: React.FC = () => {
+  const navigate = useNavigate()
+
   // Mobile check: default to 'day' view on small screens (< 768px)
   const [viewMode, setViewMode] = useState<CalendarViewMode>(() => {
     if (typeof window !== 'undefined' && window.innerWidth < 768) {
@@ -58,6 +63,7 @@ export const CalendarPage: React.FC = () => {
     showExamsDeadlines: true,
     showStudyBlocks: true,
     showRecurringClasses: true,
+    showReviews: true,
     selectedSubjectId: 'all',
   })
 
@@ -78,6 +84,7 @@ export const CalendarPage: React.FC = () => {
   const { data: studyBlocks = [] } = useStudyBlocksQuery()
   const { data: recurringEvents = [] } = useRecurringEventsQuery()
   const { data: subjects = [] } = useSubjectsQuery()
+  const { data: reviewItems = [] } = useReviewItemsQuery()
 
   // Mutations
   const updateStudyBlockMutation = useUpdateStudyBlockMutation()
@@ -96,8 +103,8 @@ export const CalendarPage: React.FC = () => {
 
   // Unified items
   const unifiedItems = useMemo(() => {
-    return unifyCalendarItems(tasks, studyBlocks, recurringEvents, visibleDates, filters)
-  }, [tasks, studyBlocks, recurringEvents, visibleDates, filters])
+    return unifyCalendarItems(tasks, studyBlocks, recurringEvents, visibleDates, filters, reviewItems)
+  }, [tasks, studyBlocks, recurringEvents, visibleDates, filters, reviewItems])
 
   // Navigation handlers
   const handlePrev = () => {
@@ -140,6 +147,10 @@ export const CalendarPage: React.FC = () => {
 
   // Handle clicking on an item
   const handleItemClick = (item: UnifiedCalendarItem) => {
+    if (item.itemType === 'review') {
+      navigate('/reviews')
+      return
+    }
     if (item.itemType === 'task' || item.itemType === 'exam_deadline') {
       if (item.rawTask) {
         setSelectedTaskToEdit(item.rawTask)
@@ -341,6 +352,24 @@ export const CalendarPage: React.FC = () => {
             >
               <AlertTriangle className="h-3 w-3" />
               Exams / Deadlines
+            </button>
+
+            {/* Toggle: Spaced Repetition Reviews */}
+            <button
+              onClick={() =>
+                setFilters((prev) => ({
+                  ...prev,
+                  showReviews: !prev.showReviews,
+                }))
+              }
+              className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 font-medium transition cursor-pointer border ${
+                filters.showReviews
+                  ? 'bg-purple-500/15 text-purple-300 border-purple-500/30'
+                  : 'bg-slate-950 text-slate-500 border-slate-800 line-through'
+              }`}
+            >
+              <Brain className="h-3 w-3" />
+              Reviews
             </button>
           </div>
 
