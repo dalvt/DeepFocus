@@ -18,8 +18,11 @@ import {
   Loader2,
   Check,
   Brain,
+  PanelLeftClose,
+  PanelLeftOpen,
 } from 'lucide-react'
 import { useTheme } from '@/context/ThemeContext'
+import { useSidebar } from '@/context/SidebarContext'
 import { useCreateTaskMutation } from '@/features/tasks/api/useTasks'
 
 interface ActionItem {
@@ -47,6 +50,7 @@ const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({ onClose }) =>
 
   const navigate = useNavigate()
   const { theme, toggleTheme } = useTheme()
+  const { isCollapsed, toggleSidebar } = useSidebar()
   const createTaskMutation = useCreateTaskMutation()
 
   // Focus search input on mount
@@ -99,6 +103,18 @@ const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({ onClose }) =>
       keywords: ['theme', 'mode', 'dark', 'light', 'color', 'toggle'],
       onSelect: () => {
         toggleTheme()
+        onClose()
+      },
+    },
+    {
+      id: 'action-toggle-sidebar',
+      title: isCollapsed ? 'Expand Navigation Sidebar' : 'Collapse Navigation Sidebar',
+      subtitle: 'Toggle navigation sidebar rail (Ctrl+B)',
+      icon: isCollapsed ? <PanelLeftOpen className="h-4 w-4 text-indigo-400" /> : <PanelLeftClose className="h-4 w-4 text-slate-400" />,
+      category: 'Actions',
+      keywords: ['sidebar', 'menu', 'collapse', 'expand', 'toggle', 'navigation', 'panel'],
+      onSelect: () => {
+        toggleSidebar()
         onClose()
       },
     },

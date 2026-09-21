@@ -1,8 +1,9 @@
 import React from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { Sparkles, BarChart3, Settings, Target, Search, Sun, Moon } from 'lucide-react'
+import { Sparkles, BarChart3, Settings, Target, Search, Sun, Moon, PanelLeftOpen } from 'lucide-react'
 import { QuickAddInput } from '@/features/tasks'
 import { useTheme } from '@/context/ThemeContext'
+import { useSidebar } from '@/context/SidebarContext'
 
 const routeTitles: Record<string, string> = {
   '/': 'Dashboard',
@@ -20,6 +21,7 @@ export const Header: React.FC = () => {
   const location = useLocation()
   const title = routeTitles[location.pathname] || 'DeepFocus'
   const { theme, toggleTheme } = useTheme()
+  const { isCollapsed, toggleSidebar } = useSidebar()
 
   const handleOpenPalette = () => {
     window.dispatchEvent(new CustomEvent('open-command-palette'))
@@ -27,7 +29,7 @@ export const Header: React.FC = () => {
 
   return (
     <header className="sticky top-0 z-40 flex h-16 items-center justify-between gap-4 border-b border-slate-800/80 bg-slate-950/80 px-4 backdrop-blur-md sm:px-6 lg:px-8">
-      {/* Mobile Brand / Page Title */}
+      {/* Mobile Brand / Page Title & Desktop Sidebar Toggle */}
       <div className="flex items-center gap-3 shrink-0">
         <div className="flex md:hidden items-center gap-2">
           <Link
@@ -39,6 +41,20 @@ export const Header: React.FC = () => {
           <span className="font-bold text-slate-100 text-sm">DeepFocus</span>
           <span className="text-slate-600">/</span>
         </div>
+
+        {/* Desktop Expand Sidebar button when collapsed */}
+        {isCollapsed && (
+          <button
+            type="button"
+            onClick={toggleSidebar}
+            className="hidden md:flex h-9 w-9 items-center justify-center rounded-xl border border-slate-800 bg-slate-900/80 text-slate-400 hover:border-slate-700 hover:text-slate-100 transition cursor-pointer"
+            title="Expand sidebar (Ctrl+B)"
+            aria-label="Expand sidebar"
+          >
+            <PanelLeftOpen className="h-4 w-4" />
+          </button>
+        )}
+
         <h2 className="text-base font-semibold text-slate-200 sm:text-lg">{title}</h2>
       </div>
 
