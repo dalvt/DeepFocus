@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useMemo } from 'react'
+import React, { useState } from 'react'
 import {
   Play,
   Pause,
@@ -18,363 +18,47 @@ import { Button } from '@/components/common/Button'
 import { useSubjectsQuery } from '@/features/subjects/api/useSubjects'
 import { useTasksQuery } from '@/features/tasks/api/useTasks'
 import { useStudyBlocksQuery } from '@/features/calendar/api/useCalendarData'
-import { useTodaySessionsQuery, useCreateStudySessionMutation } from '../api/useTimerData'
+import { useTodaySessionsQuery } from '../api/useTimerData'
 import { SessionLinkingBar } from '../components/SessionLinkingBar'
 import { TodaySessionsList } from '../components/TodaySessionsList'
 import { TimerSettingsModal } from '../components/TimerSettingsModal'
-import { soundEffects } from '../utils/audio'
-import {
-  getNotificationPermission,
-  requestNotificationPermission,
-  sendTimerNotification,
-} from '../utils/notifications'
-import type { TimerMode, PomodoroPhase, TimerSettings } from '../types'
-import { DEFAULT_TIMER_SETTINGS } from '../types'
-
-const SETTINGS_STORAGE_KEY = 'deepfocus_timer_settings'
+import { useTimer } from '../hooks/useTimer'
 
 export const TimerPage: React.FC = () => {
-  // 1. Settings state with localStorage persistence
-  const [settings, setSettings] = useState<TimerSettings>(() => {
-    try {
-      const stored = localStorage.getItem(SETTINGS_STORAGE_KEY)
-      if (stored) {
-        return { ...DEFAULT_TIMER_SETTINGS, ...JSON.parse(stored) }
-      }
-    } catch {
-      // Fallback
-    }
-    return DEFAULT_TIMER_SETTINGS
-  })
+  const {
+    settings,
+    updateSettings,
+    timerMode,
+    pomodoroPhase,
+    isRunning,
+    completedPomodoros,
+    timeLeft,
+    stopwatchSeconds,
+    currentPhaseTotalSeconds,
+    setSelectedSubjectId,
+    selectedTaskId,
+    setSelectedTaskId,
+    selectedStudyBlockId,
+    setSelectedStudyBlockId,
+    activeSubject,
+    effectiveSubjectId,
+    notifPermission,
+    requestNotificationPermission,
+    toggleStartPause,
+    handleReset,
+    handleSkipPhase,
+    handleFinishStopwatch,
+    handleSelectMode,
+    handleSelectPhase,
+  } = useTimer()
+
   const [isSettingsOpen, setIsSettingsOpen] = useState(false)
 
-  // 2. Timer Mode & Phase states
-  const [timerMode, setTimerMode] = useState<TimerMode>('pomodoro')
-  const [pomodoroPhase, setPomodoroPhase] = useState<PomodoroPhase>('work')
-  const [isRunning, setIsRunning] = useState<boolean>(false)
-  const [completedPomodoros, setCompletedPomodoros] = useState<number>(0)
-
-  // 3. Countdown & Stopwatch counters
-  // For Pomodoro: timeLeft in seconds
-  const [timeLeft, setTimeLeft] = useState<number>(() => settings.workMinutes * 60)
-  // For Stopwatch: elapsedSeconds in seconds
-  const [stopwatchSeconds, setStopwatchSeconds] = useState<number>(0)
-
-  // Start timestamps for accurate elapsed duration calculation and background tab sync
-  const sessionStartTimeRef = useRef<Date | null>(null)
-  const targetEndTimeRef = useRef<number | null>(null)
-
-  // 4. Pre-session Linking state
-  const [selectedSubjectId, setSelectedSubjectId] = useState<string>('')
-  const [selectedTaskId, setSelectedTaskId] = useState<string | null>(null)
-  const [selectedStudyBlockId, setSelectedStudyBlockId] = useState<string | null>(null)
-
-  // 5. Data Queries
+  // Data Queries
   const { data: subjects = [], isLoading: subjectsLoading } = useSubjectsQuery()
   const { data: tasks = [] } = useTasksQuery()
   const { data: studyBlocks = [] } = useStudyBlocksQuery()
   const { data: todaySessions = [], isLoading: todaySessionsLoading } = useTodaySessionsQuery()
-
-  // 6. Mutations
-  const createSessionMutation = useCreateStudySessionMutation()
-
-  // 7. Notification status
-  const [notifPermission, setNotifPermission] = useState(getNotificationPermission())
-
-  // Derive effective subject ID
-  const effectiveSubjectId = selectedSubjectId || (subjects.length > 0 ? subjects[0].id : '')
-
-  // Get active subject details
-  const activeSubject = useMemo(
-    () => subjects.find((s) => s.id === effectiveSubjectId),
-    [subjects, effectiveSubjectId],
-  )
-
-  // Get current phase duration in seconds
-  const currentPhaseTotalSeconds = useMemo(() => {
-    if (pomodoroPhase === 'work') return settings.workMinutes * 60
-    if (pomodoroPhase === 'short_break') return settings.shortBreakMinutes * 60
-    return settings.longBreakMinutes * 60
-  }, [pomodoroPhase, settings])
-
-  // Save settings handler
-  const handleSaveSettings = (newSettings: TimerSettings) => {
-    setSettings(newSettings)
-    try {
-      localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(newSettings))
-    } catch {
-      // Storage error ignored
-    }
-
-    // If timer is not running, adjust timeLeft to match the new duration
-    if (!isRunning && timerMode === 'pomodoro') {
-      if (pomodoroPhase === 'work') {
-        setTimeLeft(newSettings.workMinutes * 60)
-      } else if (pomodoroPhase === 'short_break') {
-        setTimeLeft(newSettings.shortBreakMinutes * 60)
-      } else {
-        setTimeLeft(newSettings.longBreakMinutes * 60)
-      }
-    }
-  }
-
-  // Session Logging Handler
-  const handleLogCompletedSession = async (
-    durationMinutes: number,
-    mode: 'pomodoro' | 'manual',
-    startedAtDate?: Date,
-  ) => {
-    if (!effectiveSubjectId) return
-    const startedAt = (startedAtDate || sessionStartTimeRef.current || new Date()).toISOString()
-
-    try {
-      await createSessionMutation.mutateAsync({
-        subject_id: effectiveSubjectId,
-        duration_minutes: durationMinutes,
-        started_at: startedAt,
-        study_block_id: selectedStudyBlockId,
-        task_id: selectedTaskId,
-        mode,
-      })
-    } catch (err) {
-      console.error('Failed to log study session:', err)
-    }
-  }
-
-  // Phase transition logic for Pomodoro
-  const advancePomodoroPhase = (completedPhase: PomodoroPhase) => {
-    setIsRunning(false)
-    targetEndTimeRef.current = null
-
-    if (completedPhase === 'work') {
-      // 1. Log session
-      const startedAt =
-        sessionStartTimeRef.current || new Date(Date.now() - settings.workMinutes * 60 * 1000)
-      handleLogCompletedSession(settings.workMinutes, 'pomodoro', startedAt)
-
-      // 2. Play sound & notify
-      if (settings.soundEnabled) soundEffects.playSessionComplete()
-      if (settings.notificationsEnabled) {
-        sendTimerNotification('Focus Session Complete! 🎉', {
-          body: `Great work focusing on ${activeSubject?.name || 'your studies'}! Time for a break.`,
-        })
-      }
-
-      // 3. Increment pomodoro cycle count
-      const nextCount = completedPomodoros + 1
-      setCompletedPomodoros(nextCount)
-
-      // 4. Decide next phase
-      const isLongBreak = nextCount % settings.longBreakInterval === 0
-      const nextPhase: PomodoroPhase = isLongBreak ? 'long_break' : 'short_break'
-      setPomodoroPhase(nextPhase)
-      const nextSeconds = isLongBreak
-        ? settings.longBreakMinutes * 60
-        : settings.shortBreakMinutes * 60
-      setTimeLeft(nextSeconds)
-
-      if (settings.autoStartBreaks) {
-        setIsRunning(true)
-        targetEndTimeRef.current = Date.now() + nextSeconds * 1000
-      }
-    } else {
-      // Break finished
-      if (settings.soundEnabled) soundEffects.playBreakComplete()
-      if (settings.notificationsEnabled) {
-        sendTimerNotification('Break Finished! ⚡', {
-          body: `Ready to jump back into ${activeSubject?.name || 'your focus flow'}?`,
-        })
-      }
-
-      setPomodoroPhase('work')
-      const nextSeconds = settings.workMinutes * 60
-      setTimeLeft(nextSeconds)
-
-      if (settings.autoStartPomodoros) {
-        sessionStartTimeRef.current = new Date()
-        setIsRunning(true)
-        targetEndTimeRef.current = Date.now() + nextSeconds * 1000
-      }
-    }
-  }
-
-  // Main Interval Timer Effect (with drift compensation & background tab safety)
-  useEffect(() => {
-    if (!isRunning) return
-
-    const interval = setInterval(() => {
-      if (timerMode === 'pomodoro') {
-        if (targetEndTimeRef.current) {
-          const remainingMs = targetEndTimeRef.current - Date.now()
-          const remainingSec = Math.max(0, Math.round(remainingMs / 1000))
-          setTimeLeft(remainingSec)
-
-          if (remainingSec <= 0) {
-            clearInterval(interval)
-            advancePomodoroPhase(pomodoroPhase)
-          }
-        } else {
-          setTimeLeft((prev) => {
-            if (prev <= 1) {
-              clearInterval(interval)
-              advancePomodoroPhase(pomodoroPhase)
-              return 0
-            }
-            return prev - 1
-          })
-        }
-      } else {
-        // Stopwatch mode (count-up)
-        setStopwatchSeconds((prev) => prev + 1)
-      }
-    }, 1000)
-
-    return () => clearInterval(interval)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isRunning, timerMode, pomodoroPhase, settings, completedPomodoros, effectiveSubjectId])
-
-  // Synchronize browser tab title
-  useEffect(() => {
-    if (!isRunning) {
-      document.title = 'DeepFocus'
-      return
-    }
-
-    if (timerMode === 'pomodoro') {
-      const mins = Math.floor(timeLeft / 60)
-      const secs = timeLeft % 60
-      const formatted = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`
-      const label = pomodoroPhase === 'work' ? 'Focus' : 'Break'
-      document.title = `(${formatted}) ${label} | DeepFocus`
-    } else {
-      const mins = Math.floor(stopwatchSeconds / 60)
-      const secs = stopwatchSeconds % 60
-      const formatted = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`
-      document.title = `(${formatted}) Stopwatch | DeepFocus`
-    }
-
-    return () => {
-      document.title = 'DeepFocus'
-    }
-  }, [isRunning, timeLeft, stopwatchSeconds, timerMode, pomodoroPhase])
-
-  // Start / Pause Controls
-  const toggleStartPause = () => {
-    if (!isRunning) {
-      // Starting
-      if (!sessionStartTimeRef.current) {
-        sessionStartTimeRef.current = new Date()
-      }
-      if (timerMode === 'pomodoro') {
-        targetEndTimeRef.current = Date.now() + timeLeft * 1000
-      }
-      if (settings.soundEnabled) soundEffects.playTick()
-      setIsRunning(true)
-    } else {
-      // Pausing
-      setIsRunning(false)
-      targetEndTimeRef.current = null
-      if (settings.soundEnabled) soundEffects.playTick()
-    }
-  }
-
-  // Reset current timer
-  const handleReset = () => {
-    setIsRunning(false)
-    targetEndTimeRef.current = null
-    sessionStartTimeRef.current = null
-
-    if (timerMode === 'pomodoro') {
-      setTimeLeft(currentPhaseTotalSeconds)
-    } else {
-      setStopwatchSeconds(0)
-    }
-  }
-
-  // Skip current Pomodoro phase
-  const handleSkipPhase = () => {
-    if (window.confirm(`Skip current ${pomodoroPhase.replace('_', ' ')}?`)) {
-      setIsRunning(false)
-      targetEndTimeRef.current = null
-      sessionStartTimeRef.current = null
-
-      if (pomodoroPhase === 'work') {
-        const nextPhase: PomodoroPhase =
-          (completedPomodoros + 1) % settings.longBreakInterval === 0 ? 'long_break' : 'short_break'
-        setPomodoroPhase(nextPhase)
-        setTimeLeft(
-          nextPhase === 'long_break'
-            ? settings.longBreakMinutes * 60
-            : settings.shortBreakMinutes * 60,
-        )
-      } else {
-        setPomodoroPhase('work')
-        setTimeLeft(settings.workMinutes * 60)
-      }
-    }
-  }
-
-  // Manual finish & log for Stopwatch
-  const handleFinishStopwatch = async () => {
-    const elapsedMinutes = Math.max(1, Math.round(stopwatchSeconds / 60))
-    const confirmMsg =
-      stopwatchSeconds < 60
-        ? `Log this short session as 1 minute of focus for ${activeSubject?.name || 'subject'}?`
-        : `Finish and log ${elapsedMinutes} minutes of focus for ${activeSubject?.name || 'subject'}?`
-
-    if (window.confirm(confirmMsg)) {
-      setIsRunning(false)
-      const startedAt =
-        sessionStartTimeRef.current || new Date(Date.now() - stopwatchSeconds * 1000)
-      await handleLogCompletedSession(elapsedMinutes, 'manual', startedAt)
-
-      if (settings.soundEnabled) soundEffects.playSessionComplete()
-      if (settings.notificationsEnabled) {
-        sendTimerNotification('Study Session Logged! 🎉', {
-          body: `Logged ${elapsedMinutes} min of manual focus for ${activeSubject?.name || 'subject'}.`,
-        })
-      }
-
-      setStopwatchSeconds(0)
-      sessionStartTimeRef.current = null
-    }
-  }
-
-  // Switch between Pomodoro and Stopwatch modes
-  const handleSelectMode = (mode: TimerMode) => {
-    if (isRunning) {
-      if (!window.confirm('Switching modes will reset the running timer. Continue?')) {
-        return
-      }
-    }
-    setIsRunning(false)
-    targetEndTimeRef.current = null
-    sessionStartTimeRef.current = null
-    setTimerMode(mode)
-
-    if (mode === 'pomodoro') {
-      setTimeLeft(currentPhaseTotalSeconds)
-    } else {
-      setStopwatchSeconds(0)
-    }
-  }
-
-  // Switch pomodoro phase manually
-  const handleSelectPhase = (phase: PomodoroPhase) => {
-    if (isRunning) {
-      if (!window.confirm('Switching interval will pause the current timer. Continue?')) {
-        return
-      }
-    }
-    setIsRunning(false)
-    targetEndTimeRef.current = null
-    sessionStartTimeRef.current = null
-    setPomodoroPhase(phase)
-
-    if (phase === 'work') setTimeLeft(settings.workMinutes * 60)
-    else if (phase === 'short_break') setTimeLeft(settings.shortBreakMinutes * 60)
-    else setTimeLeft(settings.longBreakMinutes * 60)
-  }
 
   // Format times for display
   const minutes = Math.floor(timeLeft / 60)
@@ -398,6 +82,7 @@ export const TimerPage: React.FC = () => {
         )
       : 0
 
+
   return (
     <div className="space-y-6 pb-12">
       {/* Top Header */}
@@ -411,7 +96,7 @@ export const TimerPage: React.FC = () => {
           {/* Audio Chime Quick Toggle */}
           <button
             onClick={() =>
-              handleSaveSettings({ ...settings, soundEnabled: !settings.soundEnabled })
+              updateSettings({ ...settings, soundEnabled: !settings.soundEnabled })
             }
             className={`flex h-9 w-9 items-center justify-center rounded-xl border transition cursor-pointer ${
               settings.soundEnabled
@@ -432,12 +117,11 @@ export const TimerPage: React.FC = () => {
             onClick={async () => {
               if (notifPermission !== 'granted') {
                 const status = await requestNotificationPermission()
-                setNotifPermission(status)
                 if (status === 'granted') {
-                  handleSaveSettings({ ...settings, notificationsEnabled: true })
+                  updateSettings({ ...settings, notificationsEnabled: true })
                 }
               } else {
-                handleSaveSettings({
+                updateSettings({
                   ...settings,
                   notificationsEnabled: !settings.notificationsEnabled,
                 })
@@ -699,7 +383,7 @@ export const TimerPage: React.FC = () => {
         isOpen={isSettingsOpen}
         onClose={() => setIsSettingsOpen(false)}
         settings={settings}
-        onSave={handleSaveSettings}
+        onSave={updateSettings}
       />
     </div>
   )

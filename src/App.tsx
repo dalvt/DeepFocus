@@ -4,6 +4,7 @@ import { QueryClientProvider } from '@tanstack/react-query'
 import { queryClient } from './lib/queryClient'
 import { router } from './router'
 import { AuthProvider } from './features/auth'
+import { TimerProvider } from './features/timer'
 import { ThemeProvider } from './context/ThemeContext'
 import { SidebarProvider } from './context/SidebarContext'
 
@@ -13,7 +14,9 @@ export const App: React.FC = () => {
       <ThemeProvider>
         <SidebarProvider>
           <AuthProvider>
-            <RouterProvider router={router} />
+            <TimerProvider>
+              <RouterProvider router={router} />
+            </TimerProvider>
           </AuthProvider>
         </SidebarProvider>
       </ThemeProvider>

@@ -4,6 +4,7 @@ import { Sparkles, BarChart3, Settings, Target, Search, Sun, Moon, PanelLeftOpen
 import { QuickAddInput } from '@/features/tasks'
 import { useTheme } from '@/context/ThemeContext'
 import { useSidebar } from '@/context/SidebarContext'
+import { HeaderMiniTimer } from './HeaderMiniTimer'
 
 const routeTitles: Record<string, string> = {
   '/': 'Dashboard',
@@ -57,6 +58,9 @@ export const Header: React.FC = () => {
 
         <h2 className="text-base font-semibold text-slate-200 sm:text-lg">{title}</h2>
       </div>
+
+      {/* Mini-Timer Persistent Widget */}
+      <HeaderMiniTimer />
 
       {/* Global Quick Add Inbox - Always Accessible */}
       <div className="flex-1 max-w-sm mx-auto hidden sm:block">

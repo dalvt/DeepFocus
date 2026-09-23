@@ -1,19 +1,93 @@
 import React, { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Bell, Sparkles, LogOut, Loader2, ShieldCheck, Sun, Moon, Smartphone } from 'lucide-react'
+import {
+  Bell,
+  Sparkles,
+  LogOut,
+  Loader2,
+  ShieldCheck,
+  Sun,
+  Moon,
+  Smartphone,
+  CheckCircle2,
+  AlertCircle,
+  Volume2,
+} from 'lucide-react'
 import { PageHeader } from '@/components/common/PageHeader'
 import { Card } from '@/components/common/Card'
 import { Button } from '@/components/common/Button'
 import { Badge } from '@/components/common/Badge'
 import { useAuth } from '@/features/auth'
 import { useTheme } from '@/context/ThemeContext'
+import { useTimer } from '@/features/timer'
 import { BackupExportSection } from '../components/BackupExportSection'
 
 export const SettingsPage: React.FC = () => {
   const { user, signOut } = useAuth()
   const { theme, setTheme } = useTheme()
+  const { settings, updateSettings, notifPermission, requestNotificationPermission } = useTimer()
   const navigate = useNavigate()
   const [loggingOut, setLoggingOut] = useState(false)
+
+  // Local form state for timer and notification settings
+  const [timerForm, setTimerForm] = useState(settings)
+  const [streakReminder, setStreakReminder] = useState(() => {
+    try {
+      return localStorage.getItem('deepfocus_streak_reminder') !== 'false'
+    } catch {
+      return true
+    }
+  })
+  const [saveSuccess, setSaveSuccess] = useState(false)
+  const [saveError, setSaveError] = useState<string | null>(null)
+
+  const handleSaveTimerPreferences = async (e?: React.FormEvent) => {
+    if (e) e.preventDefault()
+    setSaveError(null)
+
+    const work = Number(timerForm.workMinutes)
+    const shortBreak = Number(timerForm.shortBreakMinutes)
+    const longBreak = Number(timerForm.longBreakMinutes)
+    const interval = Number(timerForm.longBreakInterval)
+
+    if (isNaN(work) || work < 1 || work > 180) {
+      setSaveError('Pomodoro duration must be between 1 and 180 minutes.')
+      return
+    }
+    if (isNaN(shortBreak) || shortBreak < 1 || shortBreak > 60) {
+      setSaveError('Short break must be between 1 and 60 minutes.')
+      return
+    }
+    if (isNaN(longBreak) || longBreak < 1 || longBreak > 60) {
+      setSaveError('Long break must be between 1 and 60 minutes.')
+      return
+    }
+    if (isNaN(interval) || interval < 1 || interval > 12) {
+      setSaveError('Long break interval must be between 1 and 12 sessions.')
+      return
+    }
+
+    if (timerForm.notificationsEnabled && notifPermission !== 'granted') {
+      await requestNotificationPermission()
+    }
+
+    try {
+      localStorage.setItem('deepfocus_streak_reminder', String(streakReminder))
+    } catch {
+      // ignore
+    }
+
+    updateSettings({
+      ...timerForm,
+      workMinutes: work,
+      shortBreakMinutes: shortBreak,
+      longBreakMinutes: longBreak,
+      longBreakInterval: interval,
+    })
+
+    setSaveSuccess(true)
+    setTimeout(() => setSaveSuccess(false), 3000)
+  }
 
   const handleLogout = async () => {
     setLoggingOut(true)
@@ -150,88 +224,215 @@ export const SettingsPage: React.FC = () => {
         </Card>
 
         {/* Focus Timer Preferences */}
-        <Card className="space-y-4">
-          <h3 className="font-semibold text-white flex items-center gap-2 border-b border-slate-800 pb-3">
-            <Sparkles className="h-4 w-4 text-indigo-400" />
-            Timer Configuration
-          </h3>
-
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-            <div className="rounded-xl border border-slate-800 bg-slate-950/40 p-3">
-              <label className="text-xs text-slate-400 block mb-1">Pomodoro Duration</label>
-              <input
-                type="number"
-                defaultValue={25}
-                className="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-sm text-white focus:border-indigo-500 focus:outline-none"
-              />
-              <span className="text-[10px] text-slate-500 mt-1 block">Minutes</span>
+        <form
+          key={JSON.stringify(settings)}
+          onSubmit={handleSaveTimerPreferences}
+          className="space-y-6"
+        >
+          <Card className="space-y-5">
+            <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+              <h3 className="font-semibold text-white flex items-center gap-2">
+                <Sparkles className="h-4 w-4 text-indigo-400" />
+                Focus Timer Durations
+              </h3>
+              <span className="text-xs text-slate-500">Syncs directly with Focus Timer</span>
             </div>
 
-            <div className="rounded-xl border border-slate-800 bg-slate-950/40 p-3">
-              <label className="text-xs text-slate-400 block mb-1">Short Break</label>
-              <input
-                type="number"
-                defaultValue={5}
-                className="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-sm text-white focus:border-indigo-500 focus:outline-none"
-              />
-              <span className="text-[10px] text-slate-500 mt-1 block">Minutes</span>
-            </div>
-
-            <div className="rounded-xl border border-slate-800 bg-slate-950/40 p-3">
-              <label className="text-xs text-slate-400 block mb-1">Long Break</label>
-              <input
-                type="number"
-                defaultValue={15}
-                className="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-sm text-white focus:border-indigo-500 focus:outline-none"
-              />
-              <span className="text-[10px] text-slate-500 mt-1 block">Minutes</span>
-            </div>
-          </div>
-        </Card>
-
-        {/* Notifications & Sound */}
-        <Card className="space-y-4">
-          <h3 className="font-semibold text-white flex items-center gap-2 border-b border-slate-800 pb-3">
-            <Bell className="h-4 w-4 text-indigo-400" />
-            Notifications & Ambient Sound
-          </h3>
-
-          <div className="space-y-3">
-            <label className="flex items-center justify-between cursor-pointer py-1">
-              <div>
-                <p className="text-sm font-medium text-slate-200">Session Completion Sound</p>
-                <p className="text-xs text-slate-400">
-                  Play Tibetan singing bowl chime when timer ends
-                </p>
+            {saveError && (
+              <div className="flex items-center gap-2 rounded-xl border border-rose-500/30 bg-rose-500/10 p-3 text-xs text-rose-300">
+                <AlertCircle className="h-4 w-4 shrink-0 text-rose-400" />
+                <span>{saveError}</span>
               </div>
-              <input
-                type="checkbox"
-                defaultChecked
-                className="h-4 w-4 rounded border-slate-700 bg-slate-900 text-indigo-600 focus:ring-indigo-500"
-              />
-            </label>
+            )}
 
-            <label className="flex items-center justify-between cursor-pointer py-1">
-              <div>
-                <p className="text-sm font-medium text-slate-200">Daily Study Streak Reminder</p>
-                <p className="text-xs text-slate-400">
-                  Get notified at 7:00 PM if target isn't met
-                </p>
+            {saveSuccess && (
+              <div className="flex items-center gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3 text-xs text-emerald-300">
+                <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" />
+                <span>Timer preferences saved successfully!</span>
               </div>
-              <input
-                type="checkbox"
-                defaultChecked
-                className="h-4 w-4 rounded border-slate-700 bg-slate-900 text-indigo-600 focus:ring-indigo-500"
-              />
-            </label>
-          </div>
+            )}
 
-          <div className="pt-4 border-t border-slate-800 flex justify-end">
-            <Button variant="primary" size="sm">
-              Save Preferences
-            </Button>
-          </div>
-        </Card>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="rounded-xl border border-slate-800 bg-slate-950/40 p-3">
+                <label className="text-xs text-slate-400 block mb-1 font-medium">
+                  Pomodoro Work
+                </label>
+                <input
+                  type="number"
+                  min={1}
+                  max={180}
+                  value={timerForm.workMinutes}
+                  onChange={(e) =>
+                    setTimerForm({ ...timerForm, workMinutes: parseInt(e.target.value) || 0 })
+                  }
+                  className="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-sm text-white focus:border-indigo-500 focus:outline-none"
+                />
+                <span className="text-[10px] text-slate-500 mt-1 block">Minutes (1 - 180)</span>
+              </div>
+
+              <div className="rounded-xl border border-slate-800 bg-slate-950/40 p-3">
+                <label className="text-xs text-slate-400 block mb-1 font-medium">Short Break</label>
+                <input
+                  type="number"
+                  min={1}
+                  max={60}
+                  value={timerForm.shortBreakMinutes}
+                  onChange={(e) =>
+                    setTimerForm({ ...timerForm, shortBreakMinutes: parseInt(e.target.value) || 0 })
+                  }
+                  className="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-sm text-white focus:border-indigo-500 focus:outline-none"
+                />
+                <span className="text-[10px] text-slate-500 mt-1 block">Minutes (1 - 60)</span>
+              </div>
+
+              <div className="rounded-xl border border-slate-800 bg-slate-950/40 p-3">
+                <label className="text-xs text-slate-400 block mb-1 font-medium">Long Break</label>
+                <input
+                  type="number"
+                  min={1}
+                  max={60}
+                  value={timerForm.longBreakMinutes}
+                  onChange={(e) =>
+                    setTimerForm({ ...timerForm, longBreakMinutes: parseInt(e.target.value) || 0 })
+                  }
+                  className="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-sm text-white focus:border-indigo-500 focus:outline-none"
+                />
+                <span className="text-[10px] text-slate-500 mt-1 block">Minutes (1 - 60)</span>
+              </div>
+
+              <div className="rounded-xl border border-slate-800 bg-slate-950/40 p-3">
+                <label className="text-xs text-slate-400 block mb-1 font-medium">Long Break Every</label>
+                <input
+                  type="number"
+                  min={1}
+                  max={12}
+                  value={timerForm.longBreakInterval}
+                  onChange={(e) =>
+                    setTimerForm({ ...timerForm, longBreakInterval: parseInt(e.target.value) || 1 })
+                  }
+                  className="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-sm text-white focus:border-indigo-500 focus:outline-none"
+                />
+                <span className="text-[10px] text-slate-500 mt-1 block">Pomodoros (1 - 12)</span>
+              </div>
+            </div>
+
+            {/* Automation Toggles */}
+            <div className="space-y-3 pt-2 border-t border-slate-800/80">
+              <label className="flex items-center justify-between cursor-pointer py-1">
+                <div>
+                  <p className="text-sm font-medium text-slate-200">Auto-start Breaks</p>
+                  <p className="text-xs text-slate-400">
+                    Automatically trigger break timer when focus session finishes
+                  </p>
+                </div>
+                <input
+                  type="checkbox"
+                  checked={timerForm.autoStartBreaks}
+                  onChange={(e) =>
+                    setTimerForm({ ...timerForm, autoStartBreaks: e.target.checked })
+                  }
+                  className="h-4 w-4 rounded border-slate-700 bg-slate-900 text-indigo-600 focus:ring-indigo-500"
+                />
+              </label>
+
+              <label className="flex items-center justify-between cursor-pointer py-1">
+                <div>
+                  <p className="text-sm font-medium text-slate-200">Auto-start Pomodoros</p>
+                  <p className="text-xs text-slate-400">
+                    Automatically start next focus session when break concludes
+                  </p>
+                </div>
+                <input
+                  type="checkbox"
+                  checked={timerForm.autoStartPomodoros}
+                  onChange={(e) =>
+                    setTimerForm({ ...timerForm, autoStartPomodoros: e.target.checked })
+                  }
+                  className="h-4 w-4 rounded border-slate-700 bg-slate-900 text-indigo-600 focus:ring-indigo-500"
+                />
+              </label>
+            </div>
+          </Card>
+
+          {/* Notifications & Sound */}
+          <Card className="space-y-4">
+            <h3 className="font-semibold text-white flex items-center gap-2 border-b border-slate-800 pb-3">
+              <Bell className="h-4 w-4 text-indigo-400" />
+              Notifications & Sound Alerts
+            </h3>
+
+            <div className="space-y-3">
+              <label className="flex items-center justify-between cursor-pointer py-1">
+                <div>
+                  <p className="text-sm font-medium text-slate-200 flex items-center gap-1.5">
+                    <Volume2 className="h-4 w-4 text-indigo-400" />
+                    Chime Sound Effects
+                  </p>
+                  <p className="text-xs text-slate-400">
+                    Play celebratory chime when sessions finish or breaks conclude
+                  </p>
+                </div>
+                <input
+                  type="checkbox"
+                  checked={timerForm.soundEnabled}
+                  onChange={(e) =>
+                    setTimerForm({ ...timerForm, soundEnabled: e.target.checked })
+                  }
+                  className="h-4 w-4 rounded border-slate-700 bg-slate-900 text-indigo-600 focus:ring-indigo-500"
+                />
+              </label>
+
+              <label className="flex items-center justify-between cursor-pointer py-1">
+                <div>
+                  <p className="text-sm font-medium text-slate-200 flex items-center gap-1.5">
+                    <Bell className="h-4 w-4 text-indigo-400" />
+                    Desktop Notifications
+                  </p>
+                  <p className="text-xs text-slate-400">
+                    Receive system notifications when working in background tabs
+                  </p>
+                </div>
+                <input
+                  type="checkbox"
+                  checked={timerForm.notificationsEnabled}
+                  onChange={(e) =>
+                    setTimerForm({ ...timerForm, notificationsEnabled: e.target.checked })
+                  }
+                  className="h-4 w-4 rounded border-slate-700 bg-slate-900 text-indigo-600 focus:ring-indigo-500"
+                />
+              </label>
+
+              <label className="flex items-center justify-between cursor-pointer py-1">
+                <div>
+                  <p className="text-sm font-medium text-slate-200">Daily Study Streak Reminder</p>
+                  <p className="text-xs text-slate-400">
+                    Remind me to study daily to keep my study streak alive
+                  </p>
+                </div>
+                <input
+                  type="checkbox"
+                  checked={streakReminder}
+                  onChange={(e) => setStreakReminder(e.target.checked)}
+                  className="h-4 w-4 rounded border-slate-700 bg-slate-900 text-indigo-600 focus:ring-indigo-500"
+                />
+              </label>
+            </div>
+
+            <div className="pt-4 border-t border-slate-800 flex items-center justify-between">
+              {saveSuccess ? (
+                <span className="text-xs text-emerald-400 flex items-center gap-1.5 font-medium">
+                  <CheckCircle2 className="h-4 w-4" /> Preferences saved!
+                </span>
+              ) : (
+                <span className="text-xs text-slate-500">Unsaved changes will take effect upon clicking Save</span>
+              )}
+
+              <Button type="submit" variant="primary" size="sm">
+                Save Preferences
+              </Button>
+            </div>
+          </Card>
+        </form>
 
         {/* Workspace Backup & Restore (JSON) */}
         <BackupExportSection />
