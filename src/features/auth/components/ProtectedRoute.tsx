@@ -1,6 +1,6 @@
 import React from 'react'
 import { Navigate, useLocation } from 'react-router-dom'
-import { Sparkles, Loader2 } from 'lucide-react'
+import { Compass, Loader2 } from 'lucide-react'
 import { useAuth } from '../hooks/useAuth'
 
 interface ProtectedRouteProps {
@@ -15,10 +15,10 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children }) => {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center bg-slate-950 text-slate-100">
         <div className="relative flex items-center justify-center">
-          <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-tr from-indigo-600 to-cyan-400 text-white shadow-xl shadow-indigo-500/20">
-            <Sparkles className="h-7 w-7" />
+          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-slate-900 border border-slate-800 text-indigo-400">
+            <Compass className="h-6 w-6" />
           </div>
-          <Loader2 className="absolute -bottom-8 h-5 w-5 animate-spin text-indigo-400" />
+          <Loader2 className="absolute -bottom-8 h-4 w-4 animate-spin text-indigo-400" />
         </div>
         <p className="mt-12 text-xs font-medium tracking-wider text-slate-400 uppercase">
           Authenticating DeepFocus...

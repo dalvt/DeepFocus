@@ -14,7 +14,6 @@ import {
   Moon,
   Plus,
   ArrowRight,
-  Sparkles,
   Loader2,
   Check,
   Brain,
@@ -362,7 +361,7 @@ const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({ onClose }) =>
         >
           {allFiltered.length === 0 ? (
             <div className="py-10 text-center text-sm text-slate-500">
-              <Sparkles className="mx-auto h-6 w-6 text-slate-600 mb-2" />
+              <Search className="mx-auto h-6 w-6 text-slate-600 mb-2" />
               No commands matching &quot;{query}&quot;
             </div>
           ) : (

@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { X, Target, Sparkles } from 'lucide-react'
+import { X, Target, Check } from 'lucide-react'
 import { Button } from '@/components/common/Button'
 import type { Subject } from '@/types/database.types'
 import { useUpsertGoalMutation, getWeekStart, toDateKey } from '../api/useMetricsData'
@@ -159,7 +159,7 @@ export const GoalModal: React.FC<GoalModalProps> = ({
               type="submit"
               variant="primary"
               size="sm"
-              icon={<Sparkles className="h-4 w-4" />}
+              icon={<Check className="h-4 w-4" />}
               disabled={upsertGoalMutation.isPending}
             >
               {upsertGoalMutation.isPending ? 'Saving...' : 'Save Goals'}

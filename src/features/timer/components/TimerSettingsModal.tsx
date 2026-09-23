@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { X, Bell, BellOff, Volume2, VolumeX, RotateCw, Sparkles } from 'lucide-react'
+import { X, Bell, BellOff, Volume2, VolumeX, RotateCw, Timer } from 'lucide-react'
 import { Button } from '@/components/common/Button'
 import type { TimerSettings } from '../types'
 import {
@@ -64,8 +64,8 @@ export const TimerSettingsModal: React.FC<TimerSettingsModalProps> = ({
 
         <div className="mb-6">
           <h2 className="text-xl font-bold text-white flex items-center gap-2">
-            <Sparkles className="h-5 w-5 text-indigo-400" />
-            Timer Customization
+            <Timer className="h-5 w-5 text-indigo-400" />
+            Timer Settings
           </h2>
           <p className="text-xs text-slate-400 mt-1">
             Tune your Pomodoro intervals, chime sounds, and system alerts.

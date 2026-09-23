@@ -25,7 +25,7 @@ export const GoalProgressCard: React.FC<GoalProgressCardProps> = ({ items, subje
   }
 
   return (
-    <Card className="p-5 border-slate-800 bg-slate-900/60 backdrop-blur-sm space-y-6">
+    <Card className="p-5 border-slate-800 bg-slate-900/40 space-y-6">
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
         <div>
@@ -51,14 +51,14 @@ export const GoalProgressCard: React.FC<GoalProgressCardProps> = ({ items, subje
 
       {/* 1. Overall Weekly Target Hero Progress */}
       {overall && (
-        <div className="rounded-2xl border border-indigo-500/20 bg-gradient-to-r from-indigo-950/40 to-slate-900/40 p-4 space-y-3">
+        <div className="rounded-xl border border-slate-800 bg-slate-950/40 p-4 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <span className="text-xs font-bold uppercase tracking-wider text-indigo-300">
+              <span className="text-xs font-semibold text-slate-300">
                 Overall Weekly Target
               </span>
               {overall.isMet && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 text-[11px] font-semibold text-emerald-400">
+                <span className="inline-flex items-center gap-1 rounded-md bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 text-[11px] font-semibold text-emerald-400">
                   <CheckCircle2 className="h-3 w-3" />
                   Target Met!
                 </span>
@@ -75,24 +75,22 @@ export const GoalProgressCard: React.FC<GoalProgressCardProps> = ({ items, subje
           </div>
 
           {/* Progress bar */}
-          <div className="h-2.5 w-full rounded-full bg-slate-800/90 overflow-hidden p-0.5">
+          <div className="h-2 w-full rounded-full bg-slate-800 overflow-hidden">
             <div
-              className={`h-full rounded-full transition-all duration-500 ${
-                overall.isMet
-                  ? 'bg-gradient-to-r from-emerald-500 to-emerald-400 shadow-sm shadow-emerald-500/50'
-                  : 'bg-gradient-to-r from-indigo-500 to-cyan-400'
+              className={`h-full rounded-full transition-all duration-300 ${
+                overall.isMet ? 'bg-emerald-500' : 'bg-indigo-500'
               }`}
               style={{ width: `${Math.min(100, overall.percentage)}%` }}
             />
           </div>
 
-          <div className="flex items-center justify-between text-[11px] text-slate-400">
+          <div className="flex items-center justify-between text-xs text-slate-400">
             <span>
               {overall.isMet
                 ? `Exceeded weekly goal by ${formatHoursMinutes(overall.actualMinutes - overall.goalMinutes)}!`
                 : `${formatHoursMinutes(overall.remainingMinutes)} needed to reach goal`}
             </span>
-            <span className="text-slate-500">Resets every Monday</span>
+            <span className="text-slate-500">Resets Monday</span>
           </div>
         </div>
       )}

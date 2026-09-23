@@ -179,10 +179,10 @@ export const GoalsPage: React.FC = () => {
       {/* Main Container */}
       <div className="space-y-6">
         {/* 1. Overall Weekly Target Setting Card */}
-        <Card className="p-6 border-indigo-500/20 bg-gradient-to-br from-indigo-950/30 via-slate-900/80 to-slate-950 space-y-5">
+        <Card className="p-6 border-slate-800 bg-slate-900/40 space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
             <div className="flex items-center gap-2.5">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-500/15 text-indigo-400 border border-indigo-500/20">
+              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-indigo-500/15 text-indigo-400 border border-indigo-500/20">
                 <Target className="h-5 w-5" />
               </div>
               <div>
@@ -193,7 +193,7 @@ export const GoalsPage: React.FC = () => {
 
             <div className="flex items-center gap-2">
               {isOverallMet && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 px-3 py-1 text-xs font-bold text-emerald-400">
+                <span className="inline-flex items-center gap-1 rounded-md bg-emerald-500/15 border border-emerald-500/30 px-3 py-1 text-xs font-bold text-emerald-400">
                   <CheckCircle2 className="h-3.5 w-3.5" />
                   Target Achieved!
                 </span>
@@ -215,7 +215,7 @@ export const GoalsPage: React.FC = () => {
                   max="120"
                   value={effectiveOverallHours}
                   onChange={(e) => setOverallInputHours(Number(e.target.value))}
-                  className="w-24 rounded-xl border border-slate-700 bg-slate-800/90 px-3 py-2 text-center text-lg font-black text-white focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                  className="w-24 rounded-lg border border-slate-700 bg-slate-800/90 px-3 py-2 text-center text-lg font-bold text-white focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
                 />
                 <span className="text-sm font-semibold text-slate-300">hours/week</span>
                 <Button
@@ -261,31 +261,29 @@ export const GoalsPage: React.FC = () => {
                 </span>
               </div>
 
-              <div className="h-3 w-full rounded-full bg-slate-800/90 overflow-hidden p-0.5">
+              <div className="h-2 w-full rounded-full bg-slate-800 overflow-hidden">
                 <div
-                  className={`h-full rounded-full transition-all duration-500 ${
-                    isOverallMet
-                      ? 'bg-gradient-to-r from-emerald-500 to-emerald-400 shadow-sm shadow-emerald-500/50'
-                      : 'bg-gradient-to-r from-indigo-500 to-cyan-400'
+                  className={`h-full rounded-full transition-all duration-300 ${
+                    isOverallMet ? 'bg-emerald-500' : 'bg-indigo-500'
                   }`}
                   style={{ width: `${Math.min(100, overallPercentage)}%` }}
                 />
               </div>
 
-              <div className="flex items-center justify-between text-[11px] text-slate-400">
+              <div className="flex items-center justify-between text-xs text-slate-400">
                 <span>
                   {isOverallMet
                     ? `Surpassed target by ${formatMinutes(overallActual - effectiveOverallHours * 60)}!`
                     : `${formatMinutes(Math.max(0, effectiveOverallHours * 60 - overallActual))} remaining to hit target`}
                 </span>
-                <span className="text-slate-500">Resets Monday at 00:00</span>
+                <span className="text-slate-500">Resets Monday</span>
               </div>
             </div>
           </div>
         </Card>
 
         {/* 2. Per-Subject Course Targets */}
-        <Card className="p-6 border-slate-800 bg-slate-900/60 backdrop-blur-sm space-y-6">
+        <Card className="p-6 border-slate-800 bg-slate-900/40 space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
             <div>
               <h3 className="text-sm font-semibold text-white">Course-Specific Study Goals</h3>
@@ -337,7 +335,7 @@ export const GoalsPage: React.FC = () => {
                 return (
                   <div
                     key={sub.id}
-                    className="rounded-2xl border border-slate-800/80 bg-slate-950/40 p-4 space-y-3.5 hover:border-slate-700/80 transition"
+                    className="rounded-xl border border-slate-800 bg-slate-950/40 p-4 space-y-3.5 hover:border-slate-700 transition"
                   >
                     {/* Course Header */}
                     <div className="flex items-center justify-between">

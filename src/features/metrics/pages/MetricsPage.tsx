@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { RotateCw, Sparkles } from 'lucide-react'
+import { RotateCw, Timer } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { PageHeader } from '@/components/common/PageHeader'
 import { Button } from '@/components/common/Button'
@@ -39,7 +39,7 @@ export const MetricsPage: React.FC = () => {
               Refresh
             </Button>
             <Link to="/timer">
-              <Button variant="primary" size="sm" icon={<Sparkles className="h-4 w-4" />}>
+              <Button variant="primary" size="sm" icon={<Timer className="h-4 w-4" />}>
                 Start Focus Session
               </Button>
             </Link>

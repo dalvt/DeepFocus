@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react'
 import {
   X,
-  Sparkles,
   HelpCircle,
   FileText,
   CheckCircle2,
@@ -143,8 +142,8 @@ const ReviewSessionContent: React.FC<{
     return (
       <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/85 backdrop-blur-md">
         <div className="w-full max-w-lg rounded-2xl border border-slate-800 bg-slate-900 p-6 shadow-2xl text-center animate-in fade-in zoom-in-95 duration-200">
-          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-tr from-indigo-500 to-cyan-400 text-white shadow-lg shadow-indigo-500/30 mb-4">
-            <Award className="h-8 w-8" />
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-xl bg-indigo-500/15 text-indigo-400 border border-indigo-500/20 mb-4">
+            <Award className="h-7 w-7" />
           </div>
 
           <h3 className="text-xl font-bold text-white">Review Session Complete!</h3>
@@ -227,7 +226,7 @@ const ReviewSessionContent: React.FC<{
           {/* Progress bar track */}
           <div className="h-1.5 w-full rounded-full bg-slate-800 overflow-hidden">
             <div
-              className="h-full bg-gradient-to-r from-indigo-500 to-cyan-400 transition-all duration-300 rounded-full"
+              className="h-full bg-indigo-500 transition-all duration-300 rounded-full"
               style={{ width: `${progressPercent}%` }}
             />
           </div>
@@ -265,7 +264,7 @@ const ReviewSessionContent: React.FC<{
 
             {/* Answer / Back section (revealed) */}
             {isRevealed && (
-              <div className="mt-8 rounded-2xl border border-slate-800/80 bg-slate-950/70 p-6 text-left animate-in fade-in slide-in-from-bottom-3 duration-200">
+              <div className="mt-8 rounded-xl border border-slate-800 bg-slate-950/70 p-5 text-left animate-in fade-in slide-in-from-bottom-2 duration-200">
                 <p className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-2">
                   {currentItem.type === 'flashcard' ? 'Answer' : 'Key Concepts / Summary'}
                 </p>
@@ -287,7 +286,6 @@ const ReviewSessionContent: React.FC<{
                   size="lg"
                   className="w-full sm:w-auto px-8"
                   onClick={() => setIsRevealed(true)}
-                  icon={<Sparkles className="h-4 w-4" />}
                 >
                   Show Answer / Key Points
                 </Button>

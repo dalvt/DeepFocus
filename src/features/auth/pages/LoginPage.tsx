@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
-import { Sparkles, Mail, Lock, ArrowRight, Loader2, CheckCircle, AlertCircle } from 'lucide-react'
+import { Compass, Mail, Lock, ArrowRight, Loader2, CheckCircle, AlertCircle } from 'lucide-react'
 import { Card } from '@/components/common/Card'
 import { Button } from '@/components/common/Button'
 import { useAuth } from '../hooks/useAuth'
@@ -92,17 +92,11 @@ export const LoginPage: React.FC = () => {
 
   return (
     <div className="flex min-h-screen flex-col items-center justify-center bg-slate-950 px-4 py-12 text-slate-100 selection:bg-indigo-500/30 selection:text-indigo-200">
-      {/* Background glow effects */}
-      <div className="pointer-events-none fixed inset-0 flex items-center justify-center">
-        <div className="h-96 w-96 rounded-full bg-indigo-600/10 blur-3xl" />
-        <div className="h-80 w-80 rounded-full bg-cyan-500/5 blur-3xl" />
-      </div>
-
       <div className="relative w-full max-w-md">
         {/* Brand header */}
         <div className="mb-8 text-center">
-          <div className="mx-auto inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-tr from-indigo-600 to-cyan-400 text-white shadow-xl shadow-indigo-600/25">
-            <Sparkles className="h-6 w-6" />
+          <div className="mx-auto inline-flex h-12 w-12 items-center justify-center rounded-xl bg-slate-900 border border-slate-800 text-indigo-400">
+            <Compass className="h-6 w-6" />
           </div>
           <h1 className="mt-4 text-2xl font-bold tracking-tight text-white">DeepFocus</h1>
           <p className="mt-1 text-xs text-slate-400">

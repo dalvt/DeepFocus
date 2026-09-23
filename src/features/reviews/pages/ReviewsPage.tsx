@@ -4,7 +4,7 @@ import {
   Plus,
   Play,
   Search,
-  Sparkles,
+  TrendingUp,
   Layers,
   Clock,
   RotateCw,
@@ -204,10 +204,10 @@ export const ReviewsPage: React.FC = () => {
         </Card>
 
         {/* Retention Rate */}
-        <Card className="border-slate-800/80 bg-slate-900/60 p-4">
+        <Card className="border-slate-800 bg-slate-900/40 p-4">
           <div className="flex items-center justify-between text-slate-400 mb-2">
             <span className="text-xs font-medium uppercase tracking-wider">Retention Rate</span>
-            <Sparkles className="h-4 w-4 text-cyan-400" />
+            <TrendingUp className="h-4 w-4 text-cyan-400" />
           </div>
           <div className="text-2xl font-bold text-cyan-400">
             {totalReviewsCount > 0 ? `${retentionRate}%` : 'N/A'}

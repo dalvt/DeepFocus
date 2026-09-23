@@ -10,7 +10,6 @@ import {
   CheckCircle2,
   Plus,
   AlertTriangle,
-  Sparkles,
   CalendarClock,
   Target,
   Brain,
@@ -239,8 +238,8 @@ export const DashboardPage: React.FC = () => {
     <div className="space-y-6 pb-12">
       {/* Header */}
       <PageHeader
-        title="Welcome back, Scholar 👋"
-        description="Here is your study overview, today's schedule, and countdown to upcoming deadlines."
+        title="Dashboard"
+        description="Today's agenda, focus progress, and deadlines."
         action={
           <div className="flex items-center gap-2">
             <Link to="/tasks">
@@ -257,123 +256,121 @@ export const DashboardPage: React.FC = () => {
         }
       />
 
-      {/* Top Row: Current Streak, Goal Progress at a Glance, & Quick Stats */}
+      {/* Top Row: Current Streak, Goal Progress, & Academic Load */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        {/* 1. Current Streak Hero Card */}
-        <Card className="relative overflow-hidden p-5 border-amber-500/20 bg-gradient-to-br from-amber-950/30 via-slate-900/80 to-slate-950 flex flex-col justify-between">
+        {/* 1. Streak Card */}
+        <Card className="p-4 border-slate-800 bg-slate-900/40 flex flex-col justify-between">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
-              <Flame className="h-4 w-4 fill-amber-400" />
-              Current Streak
+            <span className="text-xs font-medium text-slate-400 flex items-center gap-1.5">
+              <Flame className="h-4 w-4 text-amber-400 fill-amber-400/30" />
+              Study Streak
             </span>
             {streak.isActiveToday ? (
-              <span className="rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 text-[10px] font-bold text-emerald-400">
+              <Badge variant="emerald" size="sm">
                 Active Today
-              </span>
+              </Badge>
             ) : (
-              <span className="rounded-full bg-amber-500/15 border border-amber-500/30 px-2 py-0.5 text-[10px] font-bold text-amber-400">
-                Pending Today
-              </span>
+              <Badge variant="amber" size="sm">
+                Pending
+              </Badge>
             )}
           </div>
 
-          <div className="my-2.5">
+          <div className="my-3">
             <div className="flex items-baseline gap-1.5">
-              <span className="text-4xl font-black text-white font-mono">
+              <span className="text-3xl font-bold text-white font-mono">
                 {streak.currentStreak}
               </span>
-              <span className="text-sm font-semibold text-slate-400">
+              <span className="text-xs text-slate-400 font-medium">
                 {streak.currentStreak === 1 ? 'day' : 'days'}
               </span>
             </div>
-            <p className="text-[11px] text-slate-400 mt-1">
+            <p className="text-xs text-slate-500 mt-0.5">
               {streak.isActiveToday
-                ? 'Streak secured for today! Great dedication.'
-                : 'Study for at least 1 session today to keep your streak!'}
+                ? 'Streak secured for today.'
+                : 'Study today to maintain your streak.'}
             </p>
           </div>
 
-          <div className="flex items-center justify-between border-t border-slate-800/80 pt-2 text-[11px] text-slate-400">
-            <span>Personal Best: {streak.longestStreak} days</span>
-            <Link to="/metrics" className="text-amber-400 hover:underline flex items-center gap-1">
+          <div className="flex items-center justify-between border-t border-slate-800/80 pt-2 text-xs text-slate-400">
+            <span>Best: {streak.longestStreak} days</span>
+            <Link to="/metrics" className="text-indigo-400 hover:text-indigo-300 flex items-center gap-1">
               Metrics <ArrowRight className="h-3 w-3" />
             </Link>
           </div>
         </Card>
 
-        {/* 2. Weekly Goal Progress at a Glance */}
-        <Card className="p-5 border-indigo-500/20 bg-gradient-to-br from-indigo-950/30 via-slate-900/80 to-slate-950 flex flex-col justify-between">
+        {/* 2. Weekly Goal Progress */}
+        <Card className="p-4 border-slate-800 bg-slate-900/40 flex flex-col justify-between">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-indigo-300 flex items-center gap-1.5">
+            <span className="text-xs font-medium text-slate-400 flex items-center gap-1.5">
               <Target className="h-4 w-4 text-indigo-400" />
-              Weekly Goal Progress
+              Weekly Goal
             </span>
-            <span className="font-mono text-xs font-bold text-indigo-300">{goalPercentage}%</span>
+            <span className="font-mono text-xs font-semibold text-slate-300">{goalPercentage}%</span>
           </div>
 
-          <div className="my-2.5 space-y-2">
+          <div className="my-3 space-y-2">
             <div className="flex items-baseline justify-between text-xs">
               <span className="font-mono text-white text-lg font-bold">
                 {formatHoursMinutes(actualMinutesThisWeek)}
               </span>
-              <span className="text-slate-400 text-xs font-mono">
+              <span className="text-slate-500 text-xs font-mono">
                 / {formatHoursMinutes(goalTargetMinutes)} target
               </span>
             </div>
 
             {/* Progress bar */}
-            <div className="h-2 w-full rounded-full bg-slate-800 overflow-hidden">
+            <div className="h-1.5 w-full rounded-full bg-slate-800 overflow-hidden">
               <div
-                className={`h-full rounded-full transition-all duration-500 ${
-                  isGoalMet
-                    ? 'bg-gradient-to-r from-emerald-500 to-emerald-400'
-                    : 'bg-gradient-to-r from-indigo-500 to-cyan-400'
+                className={`h-full rounded-full transition-all duration-300 ${
+                  isGoalMet ? 'bg-emerald-500' : 'bg-indigo-500'
                 }`}
                 style={{ width: `${Math.min(100, goalPercentage)}%` }}
               />
             </div>
 
-            <p className="text-[11px] text-slate-400">
+            <p className="text-xs text-slate-500">
               {isGoalMet
-                ? 'Weekly target reached! Keep up the great work.'
-                : `${formatHoursMinutes(Math.max(0, goalTargetMinutes - actualMinutesThisWeek))} remaining this week.`}
+                ? 'Weekly target reached.'
+                : `${formatHoursMinutes(Math.max(0, goalTargetMinutes - actualMinutesThisWeek))} remaining.`}
             </p>
           </div>
 
-          <div className="flex items-center justify-between border-t border-slate-800/80 pt-2 text-[11px] text-slate-400">
-            <span>Resets on Monday</span>
-            <Link to="/goals" className="text-indigo-400 hover:underline flex items-center gap-1">
-              Adjust Goals <ArrowRight className="h-3 w-3" />
+          <div className="flex items-center justify-between border-t border-slate-800/80 pt-2 text-xs text-slate-400">
+            <span>Resets Monday</span>
+            <Link to="/goals" className="text-indigo-400 hover:text-indigo-300 flex items-center gap-1">
+              Goals <ArrowRight className="h-3 w-3" />
             </Link>
           </div>
         </Card>
 
-        {/* 3. Focus & Academic Status */}
-        <Card className="p-5 border-slate-800 bg-slate-900/60 backdrop-blur-sm flex flex-col justify-between">
+        {/* 3. Academic Load */}
+        <Card className="p-4 border-slate-800 bg-slate-900/40 flex flex-col justify-between">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
-              <BookOpen className="h-4 w-4 text-cyan-400" />
-              Academic Load
+            <span className="text-xs font-medium text-slate-400 flex items-center gap-1.5">
+              <BookOpen className="h-4 w-4 text-slate-400" />
+              Pending Workload
             </span>
-            <span className="text-xs text-slate-400 font-mono">{subjects.length} courses</span>
+            <span className="text-xs text-slate-500 font-mono">{subjects.length} courses</span>
           </div>
 
-          <div className="my-2.5">
-            <div className="flex items-baseline gap-2">
-              <span className="text-3xl font-black text-white font-mono">
+          <div className="my-3">
+            <div className="flex items-baseline gap-1.5">
+              <span className="text-3xl font-bold text-white font-mono">
                 {tasks.filter((t) => t.status !== 'done').length}
               </span>
-              <span className="text-xs font-medium text-slate-400">pending tasks</span>
+              <span className="text-xs text-slate-400 font-medium">pending tasks</span>
             </div>
-            <p className="text-[11px] text-slate-400 mt-1">
-              {upcomingDeadlines.length} assignments due within 7 days
+            <p className="text-xs text-slate-500 mt-0.5">
+              {upcomingDeadlines.length} due within 7 days
             </p>
           </div>
 
-          <div className="flex items-center justify-between border-t border-slate-800/80 pt-2 text-[11px] text-slate-400">
-            <span>{subjects.reduce((sum, s) => sum + (s.credits || 0), 0)} Total Credits</span>
-            <Link to="/calendar" className="text-cyan-400 hover:underline flex items-center gap-1">
-              View Calendar <ArrowRight className="h-3 w-3" />
+          <div className="flex items-center justify-between border-t border-slate-800/80 pt-2 text-xs text-slate-400">
+            <span>{subjects.reduce((sum, s) => sum + (s.credits || 0), 0)} credits</span>
+            <Link to="/calendar" className="text-indigo-400 hover:text-indigo-300 flex items-center gap-1">
+              Calendar <ArrowRight className="h-3 w-3" />
             </Link>
           </div>
         </Card>
@@ -384,12 +381,12 @@ export const DashboardPage: React.FC = () => {
 
       {/* Main Grid: Today's Agenda (Left) & Upcoming Deadlines (Right) */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Left 2 Cols: Today's Agenda (Tasks + Study Blocks + Classes) */}
+        {/* Left 2 Cols: Today's Agenda */}
         <div className="lg:col-span-2 space-y-4">
-          <Card className="p-5 border-slate-800 bg-slate-900/60 backdrop-blur-sm space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3.5">
+          <Card className="p-5 border-slate-800 bg-slate-900/40 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
               <div className="flex items-center gap-2.5">
-                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-500/15 text-indigo-400">
+                <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-indigo-500/10 text-indigo-400">
                   <Calendar className="h-4 w-4" />
                 </div>
                 <div>
@@ -415,11 +412,11 @@ export const DashboardPage: React.FC = () => {
 
             {/* Agenda List */}
             {agendaItems.length === 0 ? (
-              <div className="flex flex-col items-center justify-center py-12 text-center rounded-xl border border-dashed border-slate-800 bg-slate-950/30 p-6">
-                <Sparkles className="h-8 w-8 text-slate-600 mb-2" />
-                <h4 className="text-sm font-medium text-slate-300">Your agenda is clear today</h4>
+              <div className="flex flex-col items-center justify-center py-10 text-center rounded-xl border border-dashed border-slate-800 bg-slate-950/20 p-6">
+                <Calendar className="h-6 w-6 text-slate-600 mb-2" />
+                <h4 className="text-xs font-medium text-slate-300">Your agenda is clear today</h4>
                 <p className="text-xs text-slate-500 mt-1 max-w-sm">
-                  Schedule a focused study block on the calendar or jump right into the timer!
+                  Schedule a focused study block on the calendar or jump right into the timer.
                 </p>
                 <div className="mt-4 flex items-center gap-2">
                   <Link to="/calendar">
@@ -536,13 +533,13 @@ export const DashboardPage: React.FC = () => {
 
         {/* Right 1 Col: Upcoming Deadlines within 7 days as Countdown Cards */}
         <div className="space-y-4">
-          <Card className="p-5 border-slate-800 bg-slate-900/60 backdrop-blur-sm space-y-4">
-            <div className="flex items-center justify-between border-b border-slate-800 pb-3.5">
+          <Card className="p-5 border-slate-800 bg-slate-900/40 space-y-4">
+            <div className="flex items-center justify-between border-b border-slate-800 pb-3">
               <div className="flex items-center gap-2">
                 <AlertTriangle className="h-4 w-4 text-amber-400" />
                 <h3 className="text-sm font-semibold text-white">Upcoming Deadlines</h3>
               </div>
-              <span className="rounded-full bg-slate-800 px-2 py-0.5 text-[11px] font-mono text-slate-400">
+              <span className="rounded-md bg-slate-800 px-2 py-0.5 text-[11px] font-mono text-slate-400">
                 Next 7 Days
               </span>
             </div>

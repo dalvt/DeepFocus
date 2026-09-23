@@ -1,5 +1,5 @@
 import React from 'react'
-import { Clock, CheckSquare, Trash2, Calendar, Flame, Sparkles } from 'lucide-react'
+import { Clock, CheckSquare, Trash2, Calendar, Flame, Timer } from 'lucide-react'
 import { Card } from '@/components/common/Card'
 import { Badge } from '@/components/common/Badge'
 import type { StudySessionWithDetails } from '../types'
@@ -39,7 +39,7 @@ export const TodaySessionsList: React.FC<TodaySessionsListProps> = ({
   }
 
   return (
-    <Card className="p-5 border-slate-800 bg-slate-900/60 backdrop-blur-sm">
+    <Card className="p-5 border-slate-800 bg-slate-900/40">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4 mb-4">
         <div className="flex items-center gap-2.5">
           <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-500/15 text-indigo-400">
@@ -122,7 +122,7 @@ export const TodaySessionsList: React.FC<TodaySessionsListProps> = ({
                   <span className="inline-flex items-center gap-1 rounded-md border border-slate-800 bg-slate-900/90 px-2 py-1 text-[11px] text-slate-400">
                     {isPomodoro ? (
                       <>
-                        <Sparkles className="h-3 w-3 text-indigo-400" />
+                        <Timer className="h-3 w-3 text-indigo-400" />
                         Pomodoro
                       </>
                     ) : (

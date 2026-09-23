@@ -2,7 +2,7 @@ import React, { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
   Bell,
-  Sparkles,
+  Timer,
   LogOut,
   Loader2,
   ShieldCheck,
@@ -113,7 +113,7 @@ export const SettingsPage: React.FC = () => {
         {/* Account & Profile Section */}
         <Card className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-4">
-            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-indigo-600 font-bold text-white text-xl shadow-lg shadow-indigo-600/30">
+            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-slate-800 border border-slate-700 font-semibold text-slate-200 text-lg">
               {userInitial}
             </div>
             <div>
@@ -232,7 +232,7 @@ export const SettingsPage: React.FC = () => {
           <Card className="space-y-5">
             <div className="flex items-center justify-between border-b border-slate-800 pb-3">
               <h3 className="font-semibold text-white flex items-center gap-2">
-                <Sparkles className="h-4 w-4 text-indigo-400" />
+                <Timer className="h-4 w-4 text-indigo-400" />
                 Focus Timer Durations
               </h3>
               <span className="text-xs text-slate-500">Syncs directly with Focus Timer</span>

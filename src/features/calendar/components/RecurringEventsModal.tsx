@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { X, CalendarClock, Plus, Trash2, BookOpen, Clock, Sparkles } from 'lucide-react'
+import { X, CalendarClock, Plus, Trash2, BookOpen, Clock } from 'lucide-react'
 import { Button } from '@/components/common/Button'
 import type { SubjectWithStats } from '@/features/subjects/types'
 import type { RecurringEventWithSubject } from '../types'
@@ -155,11 +155,11 @@ export const RecurringEventsModal: React.FC<RecurringEventsModalProps> = ({
           ) : (
             <form
               onSubmit={handleAddSubmit}
-              className="rounded-2xl border border-indigo-500/30 bg-slate-950/70 p-4 space-y-4 animate-in fade-in duration-150"
+              className="rounded-xl border border-slate-800 bg-slate-950/70 p-4 space-y-4 animate-in fade-in duration-150"
             >
               <div className="flex items-center justify-between border-b border-slate-800 pb-2">
-                <span className="text-xs font-bold text-indigo-300 flex items-center gap-1.5">
-                  <Sparkles className="h-3.5 w-3.5" />
+                <span className="text-xs font-semibold text-slate-200 flex items-center gap-1.5">
+                  <CalendarClock className="h-3.5 w-3.5 text-indigo-400" />
                   New Recurring Class Schedule
                 </span>
                 <button

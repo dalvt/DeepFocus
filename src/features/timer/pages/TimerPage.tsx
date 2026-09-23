@@ -8,7 +8,7 @@ import {
   Volume2,
   VolumeX,
   Bell,
-  Sparkles,
+  Clock,
   Timer as TimerIcon,
   CheckCircle2,
 } from 'lucide-react'
@@ -40,7 +40,6 @@ export const TimerPage: React.FC = () => {
     setSelectedTaskId,
     selectedStudyBlockId,
     setSelectedStudyBlockId,
-    activeSubject,
     effectiveSubjectId,
     notifPermission,
     requestNotificationPermission,
@@ -165,24 +164,24 @@ export const TimerPage: React.FC = () => {
         />
 
         {/* Mode Selector Tabs (Pomodoro vs Stopwatch) */}
-        <div className="flex items-center justify-center gap-1 rounded-2xl border border-slate-800 bg-slate-900/60 p-1.5 backdrop-blur-sm">
+        <div className="flex items-center justify-center gap-1 rounded-lg border border-slate-800 bg-slate-900/40 p-1">
           <button
             onClick={() => handleSelectMode('pomodoro')}
-            className={`flex items-center gap-2 rounded-xl px-5 py-2 text-xs font-semibold transition cursor-pointer ${
+            className={`flex items-center gap-2 rounded-md px-4 py-1.5 text-xs font-semibold transition cursor-pointer ${
               timerMode === 'pomodoro'
-                ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-600/25'
+                ? 'bg-indigo-600 text-white'
                 : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/60'
             }`}
           >
-            <Sparkles className="h-3.5 w-3.5" />
+            <Clock className="h-3.5 w-3.5" />
             Pomodoro Interval
           </button>
 
           <button
             onClick={() => handleSelectMode('stopwatch')}
-            className={`flex items-center gap-2 rounded-xl px-5 py-2 text-xs font-semibold transition cursor-pointer ${
+            className={`flex items-center gap-2 rounded-md px-4 py-1.5 text-xs font-semibold transition cursor-pointer ${
               timerMode === 'stopwatch'
-                ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-600/25'
+                ? 'bg-indigo-600 text-white'
                 : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/60'
             }`}
           >
@@ -192,23 +191,15 @@ export const TimerPage: React.FC = () => {
         </div>
 
         {/* Main Timer Display Card */}
-        <Card className="relative flex flex-col items-center justify-center py-10 px-6 text-center border-indigo-500/20 bg-gradient-to-b from-slate-900/90 via-slate-950 to-slate-950 shadow-2xl overflow-hidden">
-          {/* Ambient background glow matching active subject color */}
-          {activeSubject && (
-            <div
-              className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 h-64 w-64 rounded-full opacity-15 blur-3xl transition-all duration-700"
-              style={{ backgroundColor: activeSubject.color }}
-            />
-          )}
-
+        <Card className="flex flex-col items-center justify-center py-8 px-6 text-center border-slate-800 bg-slate-900/40">
           {/* Pomodoro Subtabs (Focus / Short Break / Long Break) */}
           {timerMode === 'pomodoro' && (
-            <div className="mb-6 flex flex-wrap items-center justify-center gap-1.5 rounded-xl border border-slate-800/90 bg-slate-950/70 p-1">
+            <div className="mb-6 flex flex-wrap items-center justify-center gap-1 rounded-lg border border-slate-800 bg-slate-950/60 p-1">
               <button
                 onClick={() => handleSelectPhase('work')}
-                className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold transition cursor-pointer ${
+                className={`rounded-md px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
                   pomodoroPhase === 'work'
-                    ? 'bg-indigo-600 text-white shadow-md'
+                    ? 'bg-indigo-600 text-white'
                     : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/50'
                 }`}
               >
@@ -217,9 +208,9 @@ export const TimerPage: React.FC = () => {
 
               <button
                 onClick={() => handleSelectPhase('short_break')}
-                className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold transition cursor-pointer ${
+                className={`rounded-md px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
                   pomodoroPhase === 'short_break'
-                    ? 'bg-emerald-600 text-white shadow-md'
+                    ? 'bg-emerald-600 text-white'
                     : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/50'
                 }`}
               >
@@ -228,9 +219,9 @@ export const TimerPage: React.FC = () => {
 
               <button
                 onClick={() => handleSelectPhase('long_break')}
-                className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold transition cursor-pointer ${
+                className={`rounded-md px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
                   pomodoroPhase === 'long_break'
-                    ? 'bg-cyan-600 text-white shadow-md'
+                    ? 'bg-cyan-600 text-white'
                     : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/50'
                 }`}
               >
@@ -251,9 +242,9 @@ export const TimerPage: React.FC = () => {
                   return (
                     <span
                       key={idx}
-                      className={`h-2.5 w-2.5 rounded-full transition-all duration-300 ${
+                      className={`h-2.5 w-2.5 rounded-full transition-colors ${
                         isFilled
-                          ? 'bg-indigo-400 ring-2 ring-indigo-400/30'
+                          ? 'bg-indigo-400'
                           : 'bg-slate-800 border border-slate-700'
                       }`}
                       title={`Pomodoro ${idx + 1}`}
@@ -269,7 +260,7 @@ export const TimerPage: React.FC = () => {
 
           {/* Stopwatch Mode Indicator */}
           {timerMode === 'stopwatch' && (
-            <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-cyan-500/20 bg-cyan-500/10 px-4 py-1 text-xs font-medium text-cyan-300">
+            <div className="mb-6 inline-flex items-center gap-2 rounded-md border border-cyan-500/20 bg-cyan-500/10 px-3 py-1 text-xs font-medium text-cyan-300">
               <TimerIcon className="h-3.5 w-3.5" />
               <span>Count-up Stopwatch Mode</span>
             </div>
@@ -278,7 +269,7 @@ export const TimerPage: React.FC = () => {
           {/* Large Digits Display */}
           <div className="relative my-2 select-none">
             <span
-              className={`font-mono text-6xl sm:text-8xl md:text-9xl font-black tracking-tight transition-colors duration-300 ${
+              className={`font-mono text-6xl sm:text-8xl md:text-9xl font-black tracking-tight transition-colors duration-200 ${
                 isRunning ? 'text-white' : 'text-slate-300'
               }`}
             >
@@ -293,14 +284,14 @@ export const TimerPage: React.FC = () => {
                 <span>{Math.round(pomodoroProgressPercent)}% completed</span>
                 <span>{formattedCountdown} left</span>
               </div>
-              <div className="h-2 w-full rounded-full bg-slate-800/80 overflow-hidden p-0.5">
+              <div className="h-1.5 w-full rounded-full bg-slate-800 overflow-hidden">
                 <div
                   className={`h-full rounded-full transition-all duration-300 ${
                     pomodoroPhase === 'work'
-                      ? 'bg-gradient-to-r from-indigo-500 to-indigo-400'
+                      ? 'bg-indigo-500'
                       : pomodoroPhase === 'short_break'
-                        ? 'bg-gradient-to-r from-emerald-500 to-emerald-400'
-                        : 'bg-gradient-to-r from-cyan-500 to-cyan-400'
+                        ? 'bg-emerald-500'
+                        : 'bg-cyan-500'
                   }`}
                   style={{ width: `${pomodoroProgressPercent}%` }}
                 />
@@ -314,8 +305,8 @@ export const TimerPage: React.FC = () => {
             <Button
               variant={isRunning ? 'secondary' : 'primary'}
               size="lg"
-              className="px-8 text-base font-semibold shadow-indigo-600/30 min-w-[160px]"
-              icon={isRunning ? <Pause className="h-5 w-5" /> : <Play className="h-5 w-5" />}
+              className="px-8 text-sm font-semibold min-w-[150px]"
+              icon={isRunning ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
               onClick={toggleStartPause}
               disabled={subjectsLoading || subjects.length === 0}
             >
@@ -327,8 +318,8 @@ export const TimerPage: React.FC = () => {
               <Button
                 variant="primary"
                 size="lg"
-                icon={<CheckCircle2 className="h-5 w-5 text-emerald-300" />}
-                className="bg-emerald-600 hover:bg-emerald-500 shadow-emerald-600/25 border-emerald-500/30"
+                icon={<CheckCircle2 className="h-4 w-4" />}
+                className="bg-emerald-600 hover:bg-emerald-500 border-emerald-500/30"
                 onClick={handleFinishStopwatch}
                 disabled={stopwatchSeconds === 0}
               >
