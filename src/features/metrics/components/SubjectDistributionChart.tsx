@@ -121,7 +121,7 @@ export const SubjectDistributionChart: React.FC<SubjectDistributionChartProps> =
                   innerRadius={65}
                   outerRadius={92}
                   paddingAngle={3}
-                  stroke="rgba(15, 23, 42, 0.8)"
+                  stroke="#09090b"
                   strokeWidth={2}
                 >
                   {data.map((entry, index) => (

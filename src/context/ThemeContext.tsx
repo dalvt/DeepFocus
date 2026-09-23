@@ -49,7 +49,7 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     // Sync theme meta tag
     const metaTheme = document.querySelector('meta[name="theme-color"]')
     if (metaTheme) {
-      metaTheme.setAttribute('content', theme === 'light' ? '#ffffff' : '#090d16')
+      metaTheme.setAttribute('content', theme === 'light' ? '#ffffff' : '#000000')
     }
   }, [theme])
 

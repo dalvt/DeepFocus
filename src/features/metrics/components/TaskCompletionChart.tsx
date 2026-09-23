@@ -103,19 +103,19 @@ export const TaskCompletionChart: React.FC<TaskCompletionChartProps> = ({ data }
                 layout="vertical"
                 margin={{ top: 10, right: 20, left: 10, bottom: 0 }}
               >
-                <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" horizontal={false} />
+                <CartesianGrid strokeDasharray="3 3" stroke="#222226" horizontal={false} />
                 <XAxis
                   type="number"
-                  stroke="#64748b"
-                  tick={{ fill: '#94a3b8', fontSize: 11 }}
-                  axisLine={{ stroke: '#334155' }}
+                  stroke="#52525b"
+                  tick={{ fill: '#a1a1aa', fontSize: 11 }}
+                  axisLine={{ stroke: '#27272a' }}
                   tickLine={false}
                 />
                 <YAxis
                   type="category"
                   dataKey="name"
-                  stroke="#64748b"
-                  tick={{ fill: '#cbd5e1', fontSize: 11 }}
+                  stroke="#52525b"
+                  tick={{ fill: '#d4d4d8', fontSize: 11 }}
                   axisLine={false}
                   tickLine={false}
                   width={110}
@@ -131,7 +131,7 @@ export const TaskCompletionChart: React.FC<TaskCompletionChartProps> = ({ data }
                 <Bar
                   dataKey="Pending"
                   stackId="tasks"
-                  fill="#334155"
+                  fill="#27272a"
                   radius={[0, 4, 4, 0]}
                   maxBarSize={24}
                 />

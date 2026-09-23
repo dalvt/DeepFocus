@@ -170,17 +170,17 @@ export const WeeklyBarChart: React.FC<WeeklyBarChartProps> = ({
                   <stop offset="100%" stopColor="#059669" stopOpacity={0.8} />
                 </linearGradient>
               </defs>
-              <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" vertical={false} />
+              <CartesianGrid strokeDasharray="3 3" stroke="#222226" vertical={false} />
               <XAxis
                 dataKey="dayLabel"
-                stroke="#64748b"
-                tick={{ fill: '#94a3b8', fontSize: 11 }}
-                axisLine={{ stroke: '#334155' }}
+                stroke="#52525b"
+                tick={{ fill: '#a1a1aa', fontSize: 11 }}
+                axisLine={{ stroke: '#27272a' }}
                 tickLine={false}
               />
               <YAxis
-                stroke="#64748b"
-                tick={{ fill: '#94a3b8', fontSize: 11 }}
+                stroke="#52525b"
+                tick={{ fill: '#a1a1aa', fontSize: 11 }}
                 axisLine={false}
                 tickLine={false}
                 tickFormatter={(val) => `${val}m`}
@@ -198,7 +198,7 @@ export const WeeklyBarChart: React.FC<WeeklyBarChartProps> = ({
                         ? 'url(#barGradientToday)'
                         : entry.minutes > 0
                           ? 'url(#barGradientActive)'
-                          : 'rgba(30, 41, 59, 0.5)'
+                          : '#18181b'
                     }
                   />
                 ))}
