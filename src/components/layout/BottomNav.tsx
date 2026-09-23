@@ -14,7 +14,7 @@ export const BottomNav: React.FC = () => {
   return (
     <nav
       aria-label="Mobile Navigation"
-      className="fixed bottom-0 left-0 right-0 z-50 border-t border-slate-800 bg-slate-950/95 pb-safe backdrop-blur-md md:hidden"
+      className="fixed bottom-0 left-0 right-0 z-50 border-t border-slate-750 bg-slate-950/90 pb-safe backdrop-blur-md md:hidden"
     >
       <div className="mx-auto flex max-w-md items-center justify-around px-2 py-1.5">
         {mobileNavItems.map((item) => {

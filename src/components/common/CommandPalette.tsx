@@ -320,12 +320,12 @@ const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({ onClose }) =>
       onClick={onClose}
     >
       <div
-        className="w-full max-w-xl overflow-hidden rounded-2xl border border-slate-700/80 bg-slate-900/95 shadow-2xl shadow-black/60 ring-1 ring-white/10 backdrop-blur-xl animate-in zoom-in-95 duration-200"
+        className="w-full max-w-xl overflow-hidden rounded-2xl border border-slate-750 bg-slate-900 shadow-2xl shadow-black/80 ring-1 ring-white/10 backdrop-blur-xl animate-in zoom-in-95 duration-200"
         onClick={(e) => e.stopPropagation()}
         onKeyDown={handleKeyDown}
       >
         {/* Search & Prompt Bar */}
-        <div className="relative flex items-center border-b border-slate-800 px-4 py-3.5">
+        <div className="relative flex items-center border-b border-slate-750 px-4 py-3.5">
           <Search className="h-5 w-5 text-slate-400 shrink-0" />
           <input
             ref={inputRef}
@@ -349,7 +349,7 @@ const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({ onClose }) =>
               Clear
             </button>
           )}
-          <span className="ml-2 hidden sm:inline-flex items-center rounded-md border border-slate-700 bg-slate-800/80 px-1.5 py-0.5 text-[10px] font-mono text-slate-400">
+          <span className="ml-2 hidden sm:inline-flex items-center rounded-md border border-slate-750 bg-slate-800 px-1.5 py-0.5 text-[10px] font-mono text-slate-400">
             ESC
           </span>
         </div>

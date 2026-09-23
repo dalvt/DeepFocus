@@ -1,19 +1,46 @@
 @import 'tailwindcss';
 
 @theme {
+  /* Vercel Neutral Grayscale (Geist) */
   --color-slate-950: #000000;
-  --color-slate-900: #09090b;
-  --color-slate-850: #121215;
-  --color-slate-800: #18181b;
-  --color-slate-750: #222226;
-  --color-slate-700: #27272a;
-  --color-slate-600: #3f3f46;
-  --color-slate-500: #71717a;
-  --color-slate-400: #a1a1aa;
-  --color-slate-300: #d4d4d8;
-  --color-slate-200: #e4e4e7;
-  --color-slate-100: #f4f4f5;
+  --color-slate-900: #0a0a0a;
+  --color-slate-850: #121212;
+  --color-slate-800: #1a1a1a;
+  --color-slate-750: #242424;
+  --color-slate-700: #333333;
+  --color-slate-600: #4a4a4a;
+  --color-slate-500: #666666;
+  --color-slate-400: #888888;
+  --color-slate-300: #a1a1a1;
+  --color-slate-200: #d4d4d4;
+  --color-slate-100: #ededed;
   --color-slate-50: #fafafa;
+
+  /* Vercel Electric Blue (Geist Blue) */
+  --color-indigo-950: #001228;
+  --color-indigo-900: #00224d;
+  --color-indigo-800: #003b80;
+  --color-indigo-700: #0051b3;
+  --color-indigo-600: #0070f3;
+  --color-indigo-500: #0068d6;
+  --color-indigo-400: #3291ff;
+  --color-indigo-300: #70a7ff;
+  --color-indigo-200: #a6ccff;
+  --color-indigo-100: #d8e9ff;
+  --color-indigo-50: #f0f7ff;
+
+  /* Vercel Accents (Cyan, Emerald, Amber, Rose, Violet) */
+  --color-cyan-400: #79ffe1;
+  --color-cyan-500: #50e3c2;
+  --color-emerald-400: #00e699;
+  --color-emerald-500: #10b981;
+  --color-amber-400: #f5a623;
+  --color-amber-500: #f7b955;
+  --color-rose-500: #ee0000;
+  --color-rose-600: #e00000;
+  /* Typography Fonts */
+  --font-sans: 'Geist', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
 :root {
@@ -26,31 +53,43 @@ body {
   background-color: #000000;
   color: #ededed;
   font-family:
+    'Geist',
+    'Inter',
     system-ui,
     -apple-system,
     BlinkMacSystemFont,
     'Segoe UI',
     Roboto,
-    Oxygen,
-    Ubuntu,
-    Cantarell,
-    'Open Sans',
-    'Helvetica Neue',
     sans-serif;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  letter-spacing: -0.01em;
   transition:
     background-color 0.2s ease,
     color 0.2s ease;
 }
 
-/* Light Theme Overrides */
+/* Vercel Surface & Border Refinements */
+.bg-slate-900\/40,
+.bg-slate-900\/60,
+.bg-slate-900\/70,
+.bg-slate-900\/75 {
+  background-color: var(--color-slate-900);
+}
+
+.border-slate-800,
+.border-slate-800\/80 {
+  border-color: var(--color-slate-750);
+}
+
+/* Light Theme Overrides (Vercel Light Mode) */
 html.light {
   color-scheme: light;
 }
 
 html.light body {
-  background-color: #f8fafc;
-  color: #0f172a;
+  background-color: #ffffff;
+  color: #000000;
 }
 
 /* Neutral Surfaces */
@@ -61,57 +100,64 @@ html.light [class*='bg-slate-950'] {
 
 html.light .bg-slate-900,
 html.light [class*='bg-slate-900'] {
-  background-color: #ffffff;
+  background-color: #fafafa;
+}
+
+html.light .bg-slate-850,
+html.light [class*='bg-slate-850'] {
+  background-color: #f5f5f5;
 }
 
 html.light .bg-slate-800,
 html.light [class*='bg-slate-800'] {
-  background-color: #f1f5f9;
+  background-color: #eaeaea;
 }
 
 /* Borders */
 html.light .border-slate-800,
-html.light [class*='border-slate-800'] {
-  border-color: #e2e8f0;
+html.light [class*='border-slate-800'],
+html.light .border-slate-750,
+html.light [class*='border-slate-750'] {
+  border-color: #eaeaea;
 }
 
 html.light .border-slate-700,
 html.light [class*='border-slate-700'] {
-  border-color: #cbd5e1;
+  border-color: #d4d4d4;
 }
 
 /* Text Overrides - exclude buttons and badges with colorful solid backgrounds */
 html.light .text-white:not([class*='bg-indigo']):not([class*='bg-blue']):not([class*='bg-emerald']):not([class*='bg-rose']):not([class*='bg-amber']):not([class*='bg-gradient']):not([class*='bg-purple']):not([class*='bg-violet']) {
-  color: #0f172a;
+  color: #000000;
 }
 
 html.light .text-slate-100:not([class*='bg-indigo']):not([class*='bg-blue']):not([class*='bg-emerald']):not([class*='bg-rose']):not([class*='bg-amber']):not([class*='bg-gradient']) {
-  color: #0f172a;
+  color: #000000;
 }
 
 html.light .text-slate-200,
 html.light .text-slate-300 {
-  color: #1e293b;
+  color: #171717;
 }
 
 html.light .text-slate-400 {
-  color: #64748b;
+  color: #666666;
 }
 
 html.light .text-slate-500 {
-  color: #64748b;
+  color: #888888;
 }
 
 /* Form inputs & dropdowns */
 html.light input,
 html.light select,
 html.light textarea {
-  color: #0f172a !important;
+  color: #000000 !important;
 }
 
 html.light input::placeholder,
 html.light textarea::placeholder {
-  color: #94a3b8 !important;
+  color: #888888 !important;
 }
 
 /* Scrollbar & Selection Polish */

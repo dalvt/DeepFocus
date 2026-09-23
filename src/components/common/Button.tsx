@@ -27,14 +27,15 @@ export const Button: React.FC<ButtonProps> = ({
 
   const variantStyles = {
     primary:
-      'bg-indigo-600 hover:bg-indigo-500 text-white border border-indigo-500/40',
+      'bg-indigo-600 hover:bg-indigo-500 text-white border border-indigo-400/30 shadow-sm active:scale-[0.98]',
     secondary:
-      'bg-slate-800/80 hover:bg-slate-700/80 text-slate-200 border border-slate-700/60 hover:text-white',
+      'bg-slate-900 hover:bg-slate-800 text-slate-100 border border-slate-750 hover:border-slate-700 active:scale-[0.98]',
     outline:
-      'bg-transparent hover:bg-slate-800/60 text-slate-300 hover:text-white border border-slate-700/80',
-    ghost: 'bg-transparent hover:bg-slate-800/60 text-slate-400 hover:text-slate-100',
+      'bg-transparent hover:bg-slate-900 text-slate-200 hover:text-white border border-slate-750 hover:border-slate-700 active:scale-[0.98]',
+    ghost:
+      'bg-transparent hover:bg-slate-850 text-slate-400 hover:text-slate-100 active:scale-[0.98]',
     danger:
-      'bg-rose-600/90 hover:bg-rose-600 text-white border border-rose-500/40',
+      'bg-rose-600 hover:bg-rose-500 text-white border border-rose-500/40 active:scale-[0.98]',
   }
 
   return (

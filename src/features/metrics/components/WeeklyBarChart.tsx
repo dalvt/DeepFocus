@@ -158,16 +158,16 @@ export const WeeklyBarChart: React.FC<WeeklyBarChartProps> = ({
             <BarChart data={data} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
               <defs>
                 <linearGradient id="barGradientActive" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#818cf8" stopOpacity={1} />
-                  <stop offset="100%" stopColor="#4f46e5" stopOpacity={0.8} />
+                  <stop offset="0%" stopColor="#3291ff" stopOpacity={1} />
+                  <stop offset="100%" stopColor="#0070f3" stopOpacity={0.8} />
                 </linearGradient>
                 <linearGradient id="barGradientRegular" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#6366f1" stopOpacity={0.9} />
-                  <stop offset="100%" stopColor="#3730a3" stopOpacity={0.6} />
+                  <stop offset="0%" stopColor="#0070f3" stopOpacity={0.9} />
+                  <stop offset="100%" stopColor="#0051b3" stopOpacity={0.6} />
                 </linearGradient>
                 <linearGradient id="barGradientToday" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#34d399" stopOpacity={1} />
-                  <stop offset="100%" stopColor="#059669" stopOpacity={0.8} />
+                  <stop offset="0%" stopColor="#50e3c2" stopOpacity={1} />
+                  <stop offset="100%" stopColor="#0070f3" stopOpacity={0.8} />
                 </linearGradient>
               </defs>
               <CartesianGrid strokeDasharray="3 3" stroke="#222226" vertical={false} />
