@@ -1,2 +1,5 @@
 export { DashboardPage } from './pages/DashboardPage'
 export { DashboardInbox } from './components/DashboardInbox'
+export { MetricsTicker } from './components/MetricsTicker'
+export { DayStreamTimeline } from './components/DayStreamTimeline'
+export { UpcomingDeadlinesCard } from './components/UpcomingDeadlinesCard'
