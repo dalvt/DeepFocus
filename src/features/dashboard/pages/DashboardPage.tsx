@@ -26,6 +26,7 @@ import { useReviewItemsQuery, ReviewsDueWidget, isItemDue } from '@/features/rev
 import { useMetricsData, toDateKey, getWeekStart } from '@/features/metrics/api/useMetricsData'
 import type { TaskWithSubject } from '@/features/tasks/types'
 import type { StudyBlockWithSubject, RecurringEventWithSubject } from '@/features/calendar/types'
+import { DashboardInbox } from '../components/DashboardInbox'
 
 interface AgendaItem {
   id: string
@@ -531,8 +532,10 @@ export const DashboardPage: React.FC = () => {
           </Card>
         </div>
 
-        {/* Right 1 Col: Upcoming Deadlines within 7 days as Countdown Cards */}
-        <div className="space-y-4">
+        {/* Right 1 Col: Quick Inbox & Upcoming Deadlines */}
+        <div className="space-y-6">
+          <DashboardInbox />
+
           <Card className="p-5 border-slate-800 bg-slate-900/40 space-y-4">
             <div className="flex items-center justify-between border-b border-slate-800 pb-3">
               <div className="flex items-center gap-2">
