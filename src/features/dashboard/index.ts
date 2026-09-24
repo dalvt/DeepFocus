@@ -1,5 +1,5 @@
 export { DashboardPage } from './pages/DashboardPage'
+export { FocusHeroBar } from './components/FocusHeroBar'
+export { TodayAgendaCard } from './components/TodayAgendaCard'
 export { DashboardInbox } from './components/DashboardInbox'
-export { MetricsTicker } from './components/MetricsTicker'
-export { DayStreamTimeline } from './components/DayStreamTimeline'
 export { UpcomingDeadlinesCard } from './components/UpcomingDeadlinesCard'
