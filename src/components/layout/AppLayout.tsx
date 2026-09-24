@@ -1,10 +1,11 @@
-import React from 'react'
+import React, { Suspense } from 'react'
 import { Outlet } from 'react-router-dom'
 import { Sidebar } from './Sidebar'
 import { BottomNav } from './BottomNav'
 import { Header } from './Header'
 import { OfflineIndicator } from '@/components/common/OfflineIndicator'
 import { CommandPalette } from '@/components/common/CommandPalette'
+import { PageLoadingFallback } from '@/components/common/PageLoadingFallback'
 
 export const AppLayout: React.FC = () => {
   return (
@@ -17,7 +18,9 @@ export const AppLayout: React.FC = () => {
         <Header />
 
         <main className="flex-1 px-4 py-6 sm:px-6 lg:px-8 pb-24 md:pb-8 max-w-7xl w-full mx-auto">
-          <Outlet />
+          <Suspense fallback={<PageLoadingFallback />}>
+            <Outlet />
+          </Suspense>
         </main>
       </div>
 
